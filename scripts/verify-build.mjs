@@ -81,6 +81,28 @@ const pkgText = readText('package.json')
 assert(!pkgText.includes('--commit-dirty'), 'package.json must not use --commit-dirty')
 assert(!pkgText.includes('@cloudflare/vite-plugin'), 'package.json must not depend on @cloudflare/vite-plugin')
 
+const lockObj = JSON.parse(readText('package-lock.json') || '{}')
+const crossSpawnEntries = Object.entries(lockObj?.packages || {}).filter(([k]) =>
+  k.endsWith('node_modules/cross-spawn')
+)
+assert(crossSpawnEntries.length > 0, 'Expected cross-spawn entry in package-lock.json')
+for (const [pkgPath, meta] of crossSpawnEntries) {
+  const ver = meta?.version || ''
+  assert(
+    ver.startsWith('7.') && Number(ver.split('.')[1] || 0) >= 1,
+    `Expected ${pkgPath} >=7.1.0 <8 in package-lock.json, got ${ver}`
+  )
+}
+
+const cmdkSrc = readText('src/components/CommandPalette.jsx')
+assert(cmdkSrc.includes('normalize("NFD")'), 'CommandPalette must fold diacritics for accent-insensitive search')
+assert(cmdkSrc.includes('stopPropagation()'), 'CommandPalette must isolate key events from background simulations')
+
+const pageFrameSrc = readText('src/components/PageFrame.jsx')
+const homeSrc = readText('src/components/Home.jsx')
+assert(pageFrameSrc.includes('handleSkipLinkClick'), 'PageFrame skip link must preserve hash routes')
+assert(homeSrc.includes('handleSkipLinkClick'), 'Home skip link must preserve hash routes')
+
 // 3. Headers, CSP, and robots.txt checks
 const headersText = readText('dist/_headers')
 assert(!headersText.includes('cdnjs.cloudflare.com'), 'dist/_headers must not allowlist cdnjs.cloudflare.com')

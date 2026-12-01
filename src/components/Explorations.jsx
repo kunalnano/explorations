@@ -140,7 +140,7 @@ export default function Explorations({ onNavigate }) {
         <footer className="lg-surface sq-xl footer-bar">
           <div>2025 - 2026 &middot; alsharma.com &middot; 20 interactive essays</div>
           <a
-            href="/"
+            href={routeToHref("home")}
             onClick={(e) => handleSpaClick(e, onNavigate, "")}
             className="apple-text-link"
           >

@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useTheme } from "../theme.js";
-import { routeToHref, handleSpaClick } from "../catalog.js";
+import { routeToHref, handleSpaClick, handleSkipLinkClick } from "../catalog.js";
 
 // PageFrame
 // Renders the unified Floating Squircle Command Dock across Resume, Explorations,
@@ -37,7 +37,11 @@ export default function PageFrame({
 
   return (
     <div className="page-frame-root" data-theme={forceDarkCanvas ? "dark" : undefined}>
-      <a href="#page-content" className="skip-link">
+      <a
+        href="#page-content"
+        onClick={(e) => handleSkipLinkClick(e, "page-content")}
+        className="skip-link"
+      >
         Skip to main content
       </a>
       {!forceDarkCanvas && <div className="lg-optics" aria-hidden="true" />}
@@ -69,7 +73,7 @@ export default function PageFrame({
               <span className="back-label-mobile">{mobileBackLabel}</span>
             </a>
             <a
-              href="/"
+              href={routeToHref("home")}
               onClick={(e) => handleSpaClick(e, onNavigate, "")}
               className="dock-id framed-dock-id"
             >
@@ -81,7 +85,7 @@ export default function PageFrame({
           {onNavigate && (
             <div className="dock-seg pill" role="group" aria-label="Site sections">
               <a
-                href="/resume"
+                href={routeToHref("resume")}
                 onClick={(e) => handleSpaClick(e, onNavigate, "resume")}
                 aria-current={currentRoute === "resume" ? "page" : undefined}
                 className="dock-nav-btn pill"
@@ -89,7 +93,7 @@ export default function PageFrame({
                 R&eacute;sum&eacute;
               </a>
               <a
-                href="/explorations"
+                href={routeToHref("explorations")}
                 onClick={(e) => handleSpaClick(e, onNavigate, "explorations")}
                 aria-current={currentRoute === "explorations" ? "page" : undefined}
                 className="dock-nav-btn pill"
@@ -97,7 +101,7 @@ export default function PageFrame({
                 Explorations
               </a>
               <a
-                href="/travel"
+                href={routeToHref("travel")}
                 onClick={(e) => handleSpaClick(e, onNavigate, "travel")}
                 aria-current={currentRoute === "travel" ? "page" : undefined}
                 className="dock-nav-btn pill"

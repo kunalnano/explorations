@@ -5,7 +5,7 @@ import Resume from "./components/Resume";
 import PageFrame from "./components/PageFrame";
 import CommandPalette from "./components/CommandPalette";
 import { ROUTE_META } from "./routeMeta";
-import { STATIC_PATH_ROUTES, getDocumentTitle } from "./catalog";
+import { HOME_SECTION_HASHES, routeToHref, getDocumentTitle } from "./catalog";
 
 const Operator = lazy(() => import("./components/Operator"));
 const AncientWisdomMap = lazy(() => import("./components/AncientWisdomMap"));
@@ -97,8 +97,12 @@ export default function App() {
 
   useEffect(() => {
     const onNavChange = () => {
-      setRoute(getRoute());
-      window.scrollTo(0, 0);
+      const next = getRoute();
+      setRoute(next);
+      const rawHash = window.location.hash.replace("#", "");
+      if (!HOME_SECTION_HASHES.has(rawHash)) {
+        window.scrollTo(0, 0);
+      }
     };
     window.addEventListener("hashchange", onNavChange);
     window.addEventListener("popstate", onNavChange);
@@ -113,16 +117,8 @@ export default function App() {
   }, [route]);
 
   const navigate = useCallback((id) => {
-    const hostPrefix = window.location.hostname.split(".")[0];
     const normalized = !id || id === "home" ? "home" : id;
-    let targetUrl = "/";
-    if (normalized === "home") {
-      targetUrl = HOSTNAME_ROUTES[hostPrefix] ? "/#home" : "/";
-    } else if (STATIC_PATH_ROUTES.has(normalized) && !HOSTNAME_ROUTES[hostPrefix]) {
-      targetUrl = `/${normalized}`;
-    } else {
-      targetUrl = `/#${normalized}`;
-    }
+    const targetUrl = routeToHref(normalized);
 
     const currentUrl = `${window.location.pathname}${window.location.hash}`;
     if (currentUrl !== targetUrl) {

@@ -1,8 +1,14 @@
 export const STATIC_PATH_ROUTES = new Set(["resume", "explorations", "travel", "operator"]);
+export const HOME_SECTION_HASHES = new Set(["shipped", "career", "studios", "worlds"]);
+
+export function isTravelHostname() {
+  return typeof window !== "undefined" && window.location.hostname.split(".")[0] === "travel";
+}
 
 export function routeToHref(route) {
-  if (!route || route === "home") return "/";
-  if (STATIC_PATH_ROUTES.has(route)) return `/${route}`;
+  const onTravelHost = isTravelHostname();
+  if (!route || route === "home") return onTravelHost ? "/#home" : "/";
+  if (STATIC_PATH_ROUTES.has(route) && !onTravelHost) return `/${route}`;
   return `/#${route}`;
 }
 
@@ -22,6 +28,26 @@ export function handleSpaClick(e, onNavigate, route) {
   onNavigate(route);
 }
 
+export function handleSkipLinkClick(e, targetId) {
+  if (
+    e.defaultPrevented ||
+    e.button !== 0 ||
+    e.metaKey ||
+    e.ctrlKey ||
+    e.shiftKey ||
+    e.altKey
+  ) {
+    return;
+  }
+  const el = document.getElementById(targetId);
+  if (!el) return;
+  e.preventDefault();
+  el.focus({ preventScroll: true });
+  const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const top = Math.max(0, el.getBoundingClientRect().top + window.scrollY - 92);
+  window.scrollTo({ top, behavior: reduce ? "auto" : "smooth" });
+}
+
 export const CORE_PAGES = [
   {
     id: "home",
@@ -34,6 +60,7 @@ export const CORE_PAGES = [
   {
     id: "resume",
     label: "Résumé · Port.io, Harness, Snyk, HashiCorp & Western Digital",
+    searchExtra: "resume cv curriculum vitae",
     shortTitle: "Résumé | Al Sharma",
     kind: "Page",
     group: "Pages",

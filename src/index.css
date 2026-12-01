@@ -187,16 +187,20 @@ p, li {
 html {
   scroll-padding-top: 92px;
   scrollbar-color: var(--muted) transparent;
+  background: var(--bg);
 }
 
-html,
 body {
-  background: var(--bg);
+  background: transparent;
   color: var(--ink);
   font-family: var(--apple-font-text);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   caret-color: var(--focus);
+  overflow-x: clip;
+}
+
+html {
   overflow-x: clip;
 }
 
@@ -652,6 +656,10 @@ body {
   flex-direction: column;
   gap: 12px;
   flex: 1;
+}
+
+.stage-panel[hidden] {
+  display: none;
 }
 
 .stage-screen {
@@ -1554,6 +1562,10 @@ dialog.cmdk-dialog::backdrop {
     transition: opacity 0.16s ease;
   }
   /* Render scroll-reveal essay sections immediately at rest without slide-in pop */
+  #page-content,
+  #page-content * {
+    animation: none !important;
+  }
   #page-content [style*="translateY("] {
     opacity: 1 !important;
     transform: none !important;

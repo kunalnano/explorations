@@ -1,6 +1,13 @@
 import { useState, useEffect, useRef, useMemo } from "react";
 import { ALL_JUMP_ITEMS, routeToHref, handleSpaClick } from "../catalog";
 
+function foldText(str) {
+  return (str || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+}
+
 export default function CommandPalette({ onNavigate }) {
   const dialogRef = useRef(null);
   const inputRef = useRef(null);
@@ -41,14 +48,15 @@ export default function CommandPalette({ onNavigate }) {
   }, []);
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = foldText(query.trim());
     if (!q) return ALL_JUMP_ITEMS;
     return ALL_JUMP_ITEMS.filter(
       (it) =>
-        it.label.toLowerCase().includes(q) ||
-        it.kind.toLowerCase().includes(q) ||
-        it.group.toLowerCase().includes(q) ||
-        (it.searchExtra && it.searchExtra.toLowerCase().includes(q))
+        foldText(it.label).includes(q) ||
+        foldText(it.kind).includes(q) ||
+        foldText(it.group).includes(q) ||
+        foldText(it.route).includes(q) ||
+        foldText(it.searchExtra).includes(q)
     );
   }, [query]);
 
@@ -110,6 +118,12 @@ export default function CommandPalette({ onNavigate }) {
       ref={dialogRef}
       className="cmdk-dialog sq-xl"
       aria-label="Quick navigation index"
+      onKeyDown={(e) => {
+        if (!((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k")) {
+          e.stopPropagation();
+        }
+      }}
+      onKeyUp={(e) => e.stopPropagation()}
       onClick={(e) => {
         if (e.target === dialogRef.current) closeModal();
       }}
@@ -177,7 +191,7 @@ export default function CommandPalette({ onNavigate }) {
                       target="_blank"
                       rel="noopener noreferrer"
                       onMouseEnter={() => setActiveIndex(flatIdx)}
-                      onClick={closeModal}
+                      onClick={() => closeModal()}
                       className={`cmdk-item sq-sm${isActive ? " is-active" : ""}`}
                     >
                       <span>{item.label}</span>

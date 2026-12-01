@@ -1,6 +1,12 @@
-import { useState, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useTheme } from "../theme.js";
-import { SHIPPED_CATALOG, routeToHref, handleSpaClick } from "../catalog.js";
+import {
+  SHIPPED_CATALOG,
+  HOME_SECTION_HASHES,
+  routeToHref,
+  handleSpaClick,
+  handleSkipLinkClick,
+} from "../catalog.js";
 import imgMergeLock from "../assets/shipped/dvc-mergelock.webp";
 import imgFilings from "../assets/shipped/filings.webp";
 import imgPdfmd from "../assets/shipped/pdfmd.webp";
@@ -188,6 +194,22 @@ function scrollToId(id) {
   const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   const top = el.getBoundingClientRect().top + window.scrollY - 92;
   window.scrollTo({ top, behavior: reduce ? "auto" : "smooth" });
+  el.focus({ preventScroll: true });
+}
+
+function handleSectionClick(e, id) {
+  if (
+    e.defaultPrevented ||
+    e.button !== 0 ||
+    e.metaKey ||
+    e.ctrlKey ||
+    e.shiftKey ||
+    e.altKey
+  ) {
+    return;
+  }
+  e.preventDefault();
+  scrollToId(id);
 }
 
 export default function Home({ onNavigate }) {
@@ -196,10 +218,21 @@ export default function Home({ onNavigate }) {
   const [filter, setFilter] = useState("all");
   const stageTabRefs = useRef([]);
 
+  useEffect(() => {
+    const syncSectionHash = () => {
+      const hashId = window.location.hash.replace("#", "");
+      if (HOME_SECTION_HASHES.has(hashId)) {
+        window.requestAnimationFrame(() => scrollToId(hashId));
+      }
+    };
+    syncSectionHash();
+    window.addEventListener("hashchange", syncSectionHash);
+    return () => window.removeEventListener("hashchange", syncSectionHash);
+  }, []);
+
   const openContact = () => window.dispatchEvent(new CustomEvent("open-contact"));
   const openCmdK = () => window.dispatchEvent(new CustomEvent("open-cmdk"));
 
-  const currentStage = STAGE_ITEMS.find((s) => s.key === activeStage) || STAGE_ITEMS[0];
   const visibleWork =
     filter === "all" ? SHIPPED_CATALOG : SHIPPED_CATALOG.filter((w) => w.cat === filter);
 
@@ -218,7 +251,11 @@ export default function Home({ onNavigate }) {
 
   return (
     <div>
-      <a href="#main-content" className="skip-link">
+      <a
+        href="#main-content"
+        onClick={(e) => handleSkipLinkClick(e, "main-content")}
+        className="skip-link"
+      >
         Skip to main content
       </a>
       <div className="lg-optics" aria-hidden="true" />
@@ -227,7 +264,7 @@ export default function Home({ onNavigate }) {
       <header className="cmd-dock no-print">
         <nav aria-label="Primary" className="cmd-dock-bar sq-xl">
           <a
-            href="/"
+            href={routeToHref("home")}
             onClick={(e) => handleSpaClick(e, onNavigate, "")}
             className="dock-id"
           >
@@ -238,40 +275,28 @@ export default function Home({ onNavigate }) {
           <div className="dock-seg pill" role="group" aria-label="Jump to section">
             <a
               href="#shipped"
-              onClick={(e) => {
-                e.preventDefault();
-                scrollToId("shipped");
-              }}
+              onClick={(e) => handleSectionClick(e, "shipped")}
               className="dock-nav-btn pill"
             >
               Shipped (10)
             </a>
             <a
               href="#career"
-              onClick={(e) => {
-                e.preventDefault();
-                scrollToId("career");
-              }}
+              onClick={(e) => handleSectionClick(e, "career")}
               className="dock-nav-btn pill"
             >
               Post-Sales &amp; CV
             </a>
             <a
               href="#studios"
-              onClick={(e) => {
-                e.preventDefault();
-                scrollToId("studios");
-              }}
+              onClick={(e) => handleSectionClick(e, "studios")}
               className="dock-nav-btn pill"
             >
               Cinema &amp; Essays (20)
             </a>
             <a
               href="#worlds"
-              onClick={(e) => {
-                e.preventDefault();
-                scrollToId("worlds");
-              }}
+              onClick={(e) => handleSectionClick(e, "worlds")}
               className="dock-nav-btn pill"
             >
               Operator &amp; Travel
@@ -343,16 +368,13 @@ export default function Home({ onNavigate }) {
                 </button>
                 <a
                   href="#shipped"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    scrollToId("shipped");
-                  }}
+                  onClick={(e) => handleSectionClick(e, "shipped")}
                   className="apple-btn-secondary pill"
                 >
                   Explore 10 shipped systems
                 </a>
                 <a
-                  href="/resume"
+                  href={routeToHref("resume")}
                   onClick={(e) => handleSpaClick(e, onNavigate, "resume")}
                   className="apple-btn-secondary pill"
                 >
@@ -407,83 +429,100 @@ export default function Home({ onNavigate }) {
               })}
             </div>
 
-            <div
-              role="tabpanel"
-              id={`stage-panel-${currentStage.key}`}
-              aria-labelledby={`stage-tab-${currentStage.key}`}
-              className="stage-panel"
-            >
-              {currentStage.route ? (
-                <a
-                  href={routeToHref(currentStage.route)}
-                  onClick={(e) => handleSpaClick(e, onNavigate, currentStage.route)}
-                  className="stage-screen sq-lg stage-screen-link"
-                  aria-label={`${currentStage.ctaLabel}: ${currentStage.title}`}
+            {STAGE_ITEMS.map((stageItem) => {
+              const isSelected = activeStage === stageItem.key;
+              return (
+                <div
+                  key={stageItem.key}
+                  role="tabpanel"
+                  id={`stage-panel-${stageItem.key}`}
+                  aria-labelledby={`stage-tab-${stageItem.key}`}
+                  hidden={!isSelected}
+                  className="stage-panel"
                 >
-                  <img
-                    src={currentStage.img}
-                    alt={currentStage.alt}
-                    width="1440"
-                    height="900"
-                    decoding="async"
-                  />
-                </a>
-              ) : (
-                <a
-                  href={currentStage.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="stage-screen sq-lg stage-screen-link"
-                  aria-label={`${currentStage.ctaLabel}: ${currentStage.title}`}
-                >
-                  <img
-                    src={currentStage.img}
-                    alt={currentStage.alt}
-                    width="1440"
-                    height="900"
-                    decoding="async"
-                  />
-                </a>
-              )}
+                  {isSelected && (
+                    <>
+                      {stageItem.route ? (
+                        <a
+                          href={routeToHref(stageItem.route)}
+                          onClick={(e) => handleSpaClick(e, onNavigate, stageItem.route)}
+                          className="stage-screen sq-lg stage-screen-link"
+                          aria-label={`${stageItem.ctaLabel}: ${stageItem.title}`}
+                        >
+                          <img
+                            src={stageItem.img}
+                            alt={stageItem.alt}
+                            width="1440"
+                            height="900"
+                            decoding="async"
+                          />
+                        </a>
+                      ) : (
+                        <a
+                          href={stageItem.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="stage-screen sq-lg stage-screen-link"
+                          aria-label={`${stageItem.ctaLabel}: ${stageItem.title}`}
+                        >
+                          <img
+                            src={stageItem.img}
+                            alt={stageItem.alt}
+                            width="1440"
+                            height="900"
+                            decoding="async"
+                          />
+                        </a>
+                      )}
 
-              <div className="stage-caption sq-md">
-                <div>
-                  <strong>{currentStage.title}</strong>
-                  <p>{currentStage.desc}</p>
+                      <div className="stage-caption sq-md">
+                        <div>
+                          <strong>{stageItem.title}</strong>
+                          <p>{stageItem.desc}</p>
+                        </div>
+                        {stageItem.route ? (
+                          <a
+                            href={routeToHref(stageItem.route)}
+                            onClick={(e) => handleSpaClick(e, onNavigate, stageItem.route)}
+                            className="apple-text-link"
+                            style={{ whiteSpace: "nowrap" }}
+                          >
+                            <span>{stageItem.ctaLabel}</span>
+                            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                              <path d="M3 8h10M9 4l4 4-4 4" />
+                            </svg>
+                          </a>
+                        ) : (
+                          <a
+                            href={stageItem.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="apple-text-link"
+                            style={{ whiteSpace: "nowrap" }}
+                          >
+                            <span>{stageItem.ctaLabel}</span>
+                            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                              <path d="M5 11L11 5M6 5h5v5" />
+                            </svg>
+                          </a>
+                        )}
+                      </div>
+                    </>
+                  )}
                 </div>
-                {currentStage.route ? (
-                  <a
-                    href={routeToHref(currentStage.route)}
-                    onClick={(e) => handleSpaClick(e, onNavigate, currentStage.route)}
-                    className="apple-text-link"
-                    style={{ whiteSpace: "nowrap" }}
-                  >
-                    <span>{currentStage.ctaLabel}</span>
-                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                      <path d="M3 8h10M9 4l4 4-4 4" />
-                    </svg>
-                  </a>
-                ) : (
-                  <a
-                    href={currentStage.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="apple-text-link"
-                    style={{ whiteSpace: "nowrap" }}
-                  >
-                    <span>{currentStage.ctaLabel}</span>
-                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                      <path d="M5 11L11 5M6 5h5v5" />
-                    </svg>
-                  </a>
-                )}
-              </div>
-            </div>
+              );
+            })}
           </aside>
         </section>
 
         {/* COMPLETE SHIPPED ECOSYSTEM */}
-        <section id="shipped" className="lg-surface sq-xl section-shell" aria-labelledby="shipped-h2">
+        <section
+          id="shipped"
+          tabIndex={-1}
+          style={{ outline: "none" }}
+          className="lg-surface sq-xl section-shell"
+          aria-labelledby="shipped-h2"
+        >
           <div className="sec-head">
             <div>
               <h2 id="shipped-h2" className="sec-h2">
@@ -551,7 +590,13 @@ export default function Home({ onNavigate }) {
         </section>
 
         {/* POST-SALES SCALE + OPERATING THESIS */}
-        <section id="career" className="exec-split" aria-label="Executive career and operating thesis">
+        <section
+          id="career"
+          tabIndex={-1}
+          style={{ outline: "none" }}
+          className="exec-split"
+          aria-label="Executive career and operating thesis"
+        >
           <div className="lg-surface sq-xl section-shell">
             <div className="sec-head">
               <div>
@@ -583,7 +628,7 @@ export default function Home({ onNavigate }) {
             </div>
             <div style={{ marginTop: 18 }}>
               <a
-                href="/resume"
+                href={routeToHref("resume")}
                 onClick={(e) => handleSpaClick(e, onNavigate, "resume")}
                 className="apple-text-link"
               >
@@ -616,7 +661,13 @@ export default function Home({ onNavigate }) {
         </section>
 
         {/* DVC STUDIOS CINEMA + 20 INTERACTIVE VISUAL ESSAYS */}
-        <section id="studios" className="lg-surface sq-xl section-shell" aria-labelledby="studios-h2">
+        <section
+          id="studios"
+          tabIndex={-1}
+          style={{ outline: "none" }}
+          className="lg-surface sq-xl section-shell"
+          aria-labelledby="studios-h2"
+        >
           <div className="sec-head">
             <div>
               <h2 id="studios-h2" className="sec-h2">
@@ -629,7 +680,7 @@ export default function Home({ onNavigate }) {
             </div>
             <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
               <a
-                href="/explorations"
+                href={routeToHref("explorations")}
                 onClick={(e) => handleSpaClick(e, onNavigate, "explorations")}
                 className="apple-btn-primary pill"
               >
@@ -697,9 +748,15 @@ export default function Home({ onNavigate }) {
         </section>
 
         {/* OPERATOR 3D GALAXY + ALPINE TRAVEL DISPATCHES */}
-        <section id="worlds" className="worlds-row" aria-label="The Operator galaxy and alpine travel dispatches">
+        <section
+          id="worlds"
+          tabIndex={-1}
+          style={{ outline: "none" }}
+          className="worlds-row"
+          aria-label="The Operator galaxy and alpine travel dispatches"
+        >
           <a
-            href="/operator"
+            href={routeToHref("operator")}
             onClick={(e) => handleSpaClick(e, onNavigate, "operator")}
             className="world-plate sq-xl"
           >
@@ -722,7 +779,7 @@ export default function Home({ onNavigate }) {
           </a>
 
           <a
-            href="/travel"
+            href={routeToHref("travel")}
             onClick={(e) => handleSpaClick(e, onNavigate, "travel")}
             className="world-plate sq-xl"
           >
@@ -750,14 +807,14 @@ export default function Home({ onNavigate }) {
           <div>&copy; 2026 Al Sharma &middot; Built in Austin, Texas &middot; Replies within 24 hours</div>
           <nav aria-label="Elsewhere" className="footer-links">
             <a
-              href="/resume"
+              href={routeToHref("resume")}
               onClick={(e) => handleSpaClick(e, onNavigate, "resume")}
               className="dock-nav-btn pill"
             >
               R&eacute;sum&eacute;
             </a>
             <a
-              href="/explorations"
+              href={routeToHref("explorations")}
               onClick={(e) => handleSpaClick(e, onNavigate, "explorations")}
               className="dock-nav-btn pill"
             >

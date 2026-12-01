@@ -54,9 +54,10 @@ export function useTheme() {
     };
     const onStorage = (e) => {
       if (e.key === STORAGE_KEY && (e.newValue === "light" || e.newValue === "dark")) {
-        document.documentElement.setAttribute("data-theme", e.newValue);
-        syncThemeColorMeta(e.newValue);
-        setThemeState(e.newValue);
+        const current = getStoredTheme();
+        document.documentElement.setAttribute("data-theme", current);
+        syncThemeColorMeta(current);
+        setThemeState(current);
       }
     };
     window.addEventListener(EVENT_NAME, onThemeChange);
