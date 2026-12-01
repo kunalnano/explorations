@@ -458,7 +458,7 @@ export default function Home({ onNavigate }) {
                             src={stageItem.img}
                             alt={stageItem.alt}
                             width="1440"
-                            height="900"
+                            height="810"
                             decoding="async"
                           />
                         </a>
@@ -474,7 +474,7 @@ export default function Home({ onNavigate }) {
                             src={stageItem.img}
                             alt={stageItem.alt}
                             width="1440"
-                            height="900"
+                            height="810"
                             decoding="async"
                           />
                         </a>
@@ -574,8 +574,8 @@ export default function Home({ onNavigate }) {
                       <img
                         src={thumbSrc}
                         alt={w.alt}
-                        width="1280"
-                        height="720"
+                        width="1440"
+                        height="810"
                         loading="lazy"
                         decoding="async"
                       />
