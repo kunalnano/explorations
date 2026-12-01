@@ -1,104 +1,156 @@
 import { useEffect } from "react";
-import { C, F, L, wordmark } from "../design.js";
+import { useTheme } from "../theme.js";
+import { routeToHref, handleSpaClick } from "../catalog.js";
 
 // PageFrame
-// Floats a consistent Apple frosted translucent nav over every framed route so
-// chrome stays unified site-wide while dark visual essays retain their own
-// interior visual world.
+// Renders the unified Floating Squircle Command Dock across Resume, Explorations,
+// Travel, and all 20 visual essays.
 
 export default function PageFrame({
   children,
   onBack,
+  backRoute = "explorations",
+  onNavigate,
+  currentRoute = "",
   backLabel = "Explorations",
-  surface = "light", // "light" | "dark"
+  surface = "adaptive",
 }) {
-  const isDark = surface === "dark";
-  const ink = isDark ? C.darkInk : C.ink;
-  const linkColor = isDark ? C.darkBlue : C.link;
-  const rule = isDark ? C.darkRule : C.rule;
+  const { theme, toggleTheme } = useTheme();
+  const forceDarkCanvas = surface === "dark";
+  const mobileBackLabel = backLabel === "Explorations" ? "Essays" : backLabel;
 
   useEffect(() => {
     const prevBody = document.body.style.background;
     const prevHtml = document.documentElement.style.background;
-    const target = isDark ? C.bgDarkCanvas : C.bg;
-    document.body.style.background = target;
-    document.documentElement.style.background = target;
+    if (forceDarkCanvas) {
+      document.body.style.background = "#07080a";
+      document.documentElement.style.background = "#07080a";
+    } else {
+      document.body.style.background = "";
+      document.documentElement.style.background = "";
+    }
     return () => {
       document.body.style.background = prevBody;
       document.documentElement.style.background = prevHtml;
     };
-  }, [isDark]);
+  }, [forceDarkCanvas]);
 
   return (
-    <div className={isDark ? "apple-dark-surface" : undefined}>
-      <nav
-        aria-label="Page navigation"
-        className={isDark ? "apple-nav-bar-dark" : "apple-nav-bar"}
-        style={{
-          position: "fixed",
-          top: 0,
-          left: 0,
-          right: 0,
-          zIndex: 100,
-          borderBottom: `1px solid ${rule}`,
-          height: L.navH,
-        }}
-      >
-        <div
-          style={{
-            maxWidth: L.max,
-            margin: "0 auto",
-            padding: `0 ${L.gutter}`,
-            height: "100%",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 8,
-          }}
-        >
-          <button
-            type="button"
-            onClick={onBack}
-            className={`${isDark ? "apple-nav-link-dark" : "apple-nav-link"} apple-pill`}
-            style={{
-              color: linkColor,
-              fontFamily: F.text,
-              fontSize: 15,
-              fontWeight: 500,
-              gap: 4,
-              paddingLeft: 8,
-              paddingRight: 10,
-              flexShrink: 0,
-            }}
-          >
-            <span aria-hidden="true" style={{ fontSize: 18, lineHeight: 1 }}>{"\u2039"}</span>
-            {backLabel}
-          </button>
-          <div style={{ display: "flex", alignItems: "center", gap: "clamp(8px, 2vw, 18px)", minWidth: 0 }}>
+    <div className="page-frame-root" data-theme={forceDarkCanvas ? "dark" : undefined}>
+      <a href="#page-content" className="skip-link">
+        Skip to main content
+      </a>
+      {!forceDarkCanvas && <div className="lg-optics" aria-hidden="true" />}
+      <header className="cmd-dock no-print">
+        <nav aria-label="Page navigation" className="cmd-dock-bar sq-xl">
+          <div style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 0 }}>
+            <a
+              href={routeToHref(backRoute)}
+              onClick={(e) => {
+                if (
+                  !e.defaultPrevented &&
+                  e.button === 0 &&
+                  !e.metaKey &&
+                  !e.ctrlKey &&
+                  !e.shiftKey &&
+                  !e.altKey &&
+                  onBack
+                ) {
+                  e.preventDefault();
+                  onBack();
+                }
+              }}
+              className="dock-util-btn pill dock-back-link"
+            >
+              <span aria-hidden="true" style={{ fontSize: 16, lineHeight: 1 }}>
+                {"\u2039"}
+              </span>
+              <span className="back-label-desktop">{backLabel}</span>
+              <span className="back-label-mobile">{mobileBackLabel}</span>
+            </a>
+            <a
+              href="/"
+              onClick={(e) => handleSpaClick(e, onNavigate, "")}
+              className="dock-id framed-dock-id"
+            >
+              <span className="dock-name">Al Sharma</span>
+              <span className="dock-green-pill pill">Port.io AMER + DVC</span>
+            </a>
+          </div>
+
+          {onNavigate && (
+            <div className="dock-seg pill" role="group" aria-label="Site sections">
+              <a
+                href="/resume"
+                onClick={(e) => handleSpaClick(e, onNavigate, "resume")}
+                aria-current={currentRoute === "resume" ? "page" : undefined}
+                className="dock-nav-btn pill"
+              >
+                R&eacute;sum&eacute;
+              </a>
+              <a
+                href="/explorations"
+                onClick={(e) => handleSpaClick(e, onNavigate, "explorations")}
+                aria-current={currentRoute === "explorations" ? "page" : undefined}
+                className="dock-nav-btn pill"
+              >
+                Explorations
+              </a>
+              <a
+                href="/travel"
+                onClick={(e) => handleSpaClick(e, onNavigate, "travel")}
+                aria-current={currentRoute === "travel" ? "page" : undefined}
+                className="dock-nav-btn pill"
+              >
+                Travel
+              </a>
+            </div>
+          )}
+
+          <div className="dock-actions">
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent("open-cmdk"))}
+              className="dock-util-btn pill"
+              title="Open quick jump index (Cmd+K)"
+            >
+              <span className="dock-cmdk-desktop">
+                Index <span aria-hidden="true">&#8984;K</span>
+              </span>
+              <span className="dock-cmdk-mobile">Menu</span>
+            </button>
+            {!forceDarkCanvas && (
+              <button
+                type="button"
+                onClick={toggleTheme}
+                className="dock-util-btn pill"
+                title={
+                  theme === "dark"
+                    ? "Switch to Alabaster Pearl Light theme"
+                    : "Switch to Smoked Obsidian Dark theme"
+                }
+              >
+                <span className="theme-label-desktop">
+                  {theme === "dark" ? "Pearl Light" : "Obsidian Dark"}
+                </span>
+                <span className="theme-label-mobile">
+                  {theme === "dark" ? "Light" : "Dark"}
+                </span>
+              </button>
+            )}
             <button
               type="button"
               onClick={() => window.dispatchEvent(new CustomEvent("open-contact"))}
-              className={`${isDark ? "apple-btn-dark-secondary" : "apple-btn-primary"} apple-pill`}
-              style={{
-                minHeight: 44,
-                padding: "0 clamp(12px, 2vw, 18px)",
-                fontSize: 14,
-                whiteSpace: "nowrap",
-              }}
+              className="apple-btn-primary pill dock-cta-compact"
             >
-              Get in touch
+              Contact
             </button>
-            <a
-              href="/"
-              aria-label="Al Sharma, home"
-              style={{ ...wordmark, color: ink, fontSize: "clamp(15px, 2vw, 17px)" }}
-            >
-              Al Sharma
-            </a>
           </div>
-        </div>
-      </nav>
-      <div style={{ paddingTop: L.navH }}>{children}</div>
+        </nav>
+      </header>
+      <div id="page-content" tabIndex={-1} style={{ paddingTop: 12, outline: "none" }}>
+        {children}
+      </div>
     </div>
   );
 }

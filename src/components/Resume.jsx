@@ -1,150 +1,153 @@
-import { useState, useEffect, useRef } from "react";
-import { C, F, L, T } from "../design.js";
+import { C, F } from "../design.js";
 
-function prefersReducedMotion() {
-  return (
-    typeof window !== "undefined" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  );
-}
-
-function useReveal(threshold = 0.01) {
-  const ref = useRef(null);
-  const [visible, setVisible] = useState(prefersReducedMotion);
-  useEffect(() => {
-    if (visible) return undefined;
-    const el = ref.current;
-    if (!el) return undefined;
-    const obs = new IntersectionObserver(
-      ([e]) => {
-        if (e.isIntersecting) {
-          setVisible(true);
-          obs.unobserve(el);
-        }
-      },
-      { threshold, rootMargin: "0px 0px 140px 0px" }
-    );
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, [threshold, visible]);
-  return [ref, visible];
-}
-
-function Reveal({ children, delay = 0, style }) {
-  const [ref, visible] = useReveal();
-  return (
-    <div
-      ref={ref}
-      style={{
-        opacity: visible ? 1 : 0,
-        transform: visible ? "translateY(0)" : "translateY(16px)",
-        transition: `opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1) ${delay}s, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1) ${delay}s`,
-        ...style,
-      }}
-    >
-      {children}
-    </div>
-  );
-}
-
-const CAPABILITIES = [
-  "CS function design and revenue ops",
-  "NRR and GRR ownership at scale",
-  "Adoption frameworks and health scoring",
-  "Executive stakeholder engagement",
-  "Enterprise account strategy",
-  "Cross-functional GTM alignment",
-  "Team building and talent architecture",
-  "Platform engineering and DevSecOps",
-  "AI-native CS workflows",
-  "Escalation and risk management",
+const CAPABILITY_PILLARS = [
+  {
+    title: "Post-Sales Scale & Revenue Architecture",
+    items: [
+      "CS function design and enterprise revenue ops",
+      "NRR and GRR ownership at $100M+ ARR scale",
+      "Adoption frameworks, health scoring, and renewal governance",
+      "Cross-functional GTM alignment across Sales, Product, and R&D",
+    ],
+  },
+  {
+    title: "Enterprise Delivery & Talent (34+ Hired)",
+    items: [
+      "Team building and talent architecture (34+ CSMs, engineers & specialists hired)",
+      "C-suite and VP stakeholder engagement across Fortune 500 portfolios",
+      "Multi-pillar implementation standards and partner delivery governance",
+      "Structured escalation leadership and churn-prevention playbooks",
+    ],
+  },
+  {
+    title: "Platform Engineering & Agentic CS",
+    items: [
+      "Internal developer portals, CI/CD, Kubernetes, and cloud operating models",
+      "Application security, secrets management, and release governance",
+      "AI-native CS operations and Model Context Protocol (MCP) workflows",
+      "Deterministic PR verification and institutional financial data systems",
+    ],
+  },
 ];
 
-const EXPERIENCE = [
+const SUMMARY_STATS = [
+  { n: "$125M+", l: "Cumulative enterprise ARR book" },
+  { n: "135%+", l: "Net revenue retention at Snyk" },
+  { n: "34+", l: "CSMs, engineers & leaders hired" },
+  { n: "3 Orgs", l: "Post-sales teams built or rebuilt" },
+];
+
+const EXPERIENCE_COMPANIES = [
   {
-    title: "Head of Technical Success Managers, AMER",
     company: "Port.io",
-    period: "Aug 2025 - Present",
+    tenure: "Aug 2025 - Present",
     context: "Series C Internal Developer Platform",
     live: true,
-    bullets: [
-      "Designed and stood up the Americas Technical Success Management practice from scratch: defined roles, hiring profiles, operating cadence, and the enterprise engagement model across a Fortune 500 portfolio spanning financial services, telecom, and professional services.",
-      "Created a three-pillar implementation methodology adopted as the company-wide post-sales delivery standard, reducing onboarding friction and accelerating time-to-first-value.",
-      "Prevented churn on multiple at-risk enterprise accounts through structured risk intervention, secured multi-year renewals, and drove expansion across LATAM and North America portfolios.",
-      "Built MCP-based knowledge integrations, AI-assisted escalation triage, and agentic engagement patterns across CS workflows to improve team leverage and proactive customer management.",
-      "Led structured field intelligence initiatives surfacing platform gaps directly to CEO and VP R&D, driving roadmap commitments on scalability and release governance.",
+    roles: [
+      {
+        title: "Head of Technical Success Managers, AMER",
+        period: "Aug 2025 - Present",
+        bullets: [
+          "Designed and stood up the Americas Technical Success Management practice from scratch: defined roles, hiring profiles, operating cadence, and the enterprise engagement model across a Fortune 500 portfolio spanning financial services, telecom, and professional services.",
+          "Created a three-pillar implementation methodology adopted as the company-wide post-sales delivery standard, reducing onboarding friction and accelerating time-to-first-value.",
+          "Prevented churn on multiple at-risk enterprise accounts through structured risk intervention, secured multi-year renewals, and drove expansion across LATAM and North America portfolios.",
+          "Built MCP-based knowledge integrations, AI-assisted escalation triage, and agentic engagement patterns across CS workflows to improve team leverage and proactive customer management.",
+          "Led structured field intelligence initiatives surfacing platform gaps directly to CEO and VP R&D, driving roadmap commitments on scalability and release governance.",
+        ],
+      },
     ],
   },
   {
-    title: "Senior Technical Program Manager",
     company: "Harness",
-    period: "Jun 2024 - Sep 2025",
+    tenure: "Oct 2023 - Sep 2025",
     context: "CI/CD and Software Delivery Platform (Series D)",
-    bullets: [
-      "Individually managed 7 of Harness\u2019s largest enterprise relationships totaling $45M+ ARR, driving adoption of Kubernetes-based delivery pipelines and advanced deployment strategies.",
-      "Oversaw post-sales delivery standards across Professional Services, Solutions Architects, Product, Support, and Partner channels.",
-      "Partnered directly with product and engineering to align platform capabilities with enterprise requirements.",
+    roles: [
+      {
+        title: "Senior Technical Program Manager",
+        period: "Jun 2024 - Sep 2025",
+        bullets: [
+          "Individually managed 7 of Harness\u2019s largest enterprise relationships totaling $45M+ ARR, driving adoption of Kubernetes-based delivery pipelines and advanced deployment strategies.",
+          "Oversaw post-sales delivery standards across Professional Services, Solutions Architects, Product, Support, and Partner channels.",
+          "Partnered directly with product and engineering to align platform capabilities with enterprise requirements.",
+        ],
+      },
+      {
+        title: "Manager, Technical Customer Success",
+        period: "Oct 2023 - Jul 2024",
+        bullets: [
+          "Led growth and adoption initiatives for strategic accounts through cross-functional customer engagement.",
+          "Guided enterprise teams through secure CI/CD adoption, application security programs, and risk management.",
+        ],
+      },
     ],
   },
   {
-    title: "Manager, Technical Customer Success",
-    company: "Harness",
-    period: "Oct 2023 - Jul 2024",
-    context: "CI/CD and Software Delivery Platform (Series D)",
-    bullets: [
-      "Led growth and adoption initiatives for strategic accounts through cross-functional customer engagement.",
-      "Guided enterprise teams through secure CI/CD adoption, application security programs, and risk management.",
-    ],
-  },
-  {
-    title: "Sr. Manager, Technical Success - Strategic Accounts",
     company: "Snyk",
-    period: "Sep 2021 - Nov 2023",
+    tenure: "Sep 2021 - Nov 2023",
     context: "Application Security Leader (Series F)",
-    bullets: [
-      "Led implementation and adoption of cloud-native application security for strategic accounts.",
-      "Advised enterprise teams on secure software development and vulnerability management, and brought adoption feedback to product teams.",
+    roles: [
+      {
+        title: "Sr. Manager, Technical Success - Strategic Accounts",
+        period: "Sep 2021 - Nov 2023",
+        bullets: [
+          "Led implementation and adoption of cloud-native application security for strategic accounts.",
+          "Advised enterprise teams on secure software development and vulnerability management, and brought adoption feedback to product teams.",
+        ],
+      },
+      {
+        title: "Manager, Customer Solutions Group",
+        period: "Feb 2023 - Sep 2023 (Concurrent scope)",
+        bullets: [
+          "Hired and developed Technical CSMs managing a $100M+ ARR enterprise portfolio, contributing to 34+ technical CSMs, engineers, and specialists hired across my career.",
+          "Repositioned CS as a revenue contributor through cross-functional collaboration. Maintained 135%+ net revenue retention across the enterprise portfolio.",
+          "Streamlined onboarding, implementation, and adoption processes to measurably improve time-to-value and long-term retention.",
+        ],
+      },
     ],
   },
   {
-    title: "Manager, Customer Solutions Group",
-    company: "Snyk",
-    period: "Feb 2023 - Sep 2023",
-    context: "Application Security Leader (Series F)",
-    bullets: [
-      "Hired and developed a team of 12+ Technical CSMs managing a $100M+ ARR enterprise portfolio. Designed career frameworks and enablement programs.",
-      "Repositioned CS as a revenue contributor through cross-functional collaboration. Maintained 135%+ net revenue retention across the enterprise portfolio.",
-      "Streamlined onboarding, implementation, and adoption processes to measurably improve time-to-value and long-term retention.",
-    ],
-  },
-  {
-    title: "Enterprise User Success Manager",
     company: "HashiCorp",
-    period: "Jan 2021 - Sep 2021",
+    tenure: "Jan 2021 - Sep 2021",
     context: "Cloud Infrastructure Automation (Pre-IPO)",
-    bullets: [
-      "Guided enterprise teams through cloud operating model adoption: infrastructure-as-code, secrets management, and service mesh.",
-      "Served as technical bridge between customer platform teams and HashiCorp product engineering.",
+    roles: [
+      {
+        title: "Enterprise User Success Manager",
+        period: "Jan 2021 - Sep 2021",
+        bullets: [
+          "Guided enterprise teams through cloud operating model adoption: infrastructure-as-code, secrets management, and service mesh.",
+          "Served as technical bridge between customer platform teams and HashiCorp product engineering.",
+        ],
+      },
     ],
   },
   {
-    title: "Staff Enterprise TAM",
     company: "Western Digital",
-    period: "Apr 2013 - Jan 2021",
+    tenure: "Apr 2013 - Jan 2021",
     context: "Fortune 200 Data Infrastructure ($16B Revenue)",
-    bullets: [
-      "Led cross-functional teams of engineers, researchers, and technicians. Built performance frameworks driving sustained productivity and high talent retention.",
-      "Led global quality audits achieving full compliance across departments and geographies.",
+    roles: [
+      {
+        title: "Staff Enterprise TAM",
+        period: "Apr 2013 - Jan 2021",
+        bullets: [
+          "Hired and led cross-functional teams of engineers, researchers, and technicians. Built performance frameworks driving sustained productivity and high talent retention.",
+          "Led global quality audits achieving full compliance across departments and geographies.",
+        ],
+      },
     ],
   },
   {
-    title: "Business Development Consultant",
     company: "Element Energy",
-    period: "Jan 2010 - Jul 2012",
+    tenure: "Jan 2010 - Jul 2012",
     context: "Renewable Energy",
-    bullets: [
-      "Led business development and market entry for solar and other renewable energy projects in India and Southeast Asia.",
-      "Supported solar product registration, testing and compliance, and helped develop a 5 kW hybrid wind-solar system.",
+    roles: [
+      {
+        title: "Business Development Consultant",
+        period: "Jan 2010 - Jul 2012",
+        bullets: [
+          "Led business development and market entry for solar and other renewable energy projects in India and Southeast Asia.",
+          "Supported solar product registration, testing and compliance, and helped develop a 5 kW hybrid wind-solar system.",
+        ],
+      },
     ],
   },
 ];
@@ -163,483 +166,342 @@ const CERTS = [
   "Deep Learning / Neural Networks",
 ];
 
-function TimelineRole({ role, index, last }) {
-  const [ref, visible] = useReveal(0.05);
-  return (
-    <div
-      ref={ref}
-      style={{
-        opacity: visible ? 1 : 0,
-        transform: visible ? "translateY(0)" : "translateY(20px)",
-        transition: `opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1) ${Math.min(index * 0.05, 0.25)}s, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1) ${Math.min(index * 0.05, 0.25)}s`,
-        position: "relative",
-        paddingLeft: 32,
-        paddingBottom: last ? 0 : 18,
-      }}
-    >
-      {!last && (
-        <div
-          aria-hidden="true"
-          style={{
-            position: "absolute",
-            left: 6,
-            top: 24,
-            bottom: 0,
-            width: 2,
-            background: C.ruleStrong,
-            borderRadius: 999,
-          }}
-        />
-      )}
-
-      <div
-        aria-hidden="true"
-        style={{
-          position: "absolute",
-          left: 0,
-          top: 18,
-          width: 14,
-          height: 14,
-          borderRadius: "50%",
-          border: `2px solid ${role.live ? C.blue : C.controlBorder}`,
-          background: C.surface,
-        }}
-      >
-        {role.live && (
-          <div
-            style={{
-              position: "absolute",
-              top: 2,
-              left: 2,
-              width: 6,
-              height: 6,
-              borderRadius: "50%",
-              background: C.live,
-            }}
-          />
-        )}
-      </div>
-
-      <article
-        className="apple-card"
-        style={{
-          background: C.tray,
-          border: `1px solid ${C.rule}`,
-          padding: "clamp(20px, 2.5vw, 28px)",
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            flexWrap: "wrap",
-            alignItems: "center",
-            justifyContent: "space-between",
-            gap: 10,
-            marginBottom: 10,
-          }}
-        >
-          <span
-            className="apple-chip"
-            style={{
-              padding: "4px 10px",
-              background: C.surface,
-              border: `1px solid ${C.rule}`,
-              fontFamily: F.mono,
-              fontSize: 11,
-              fontWeight: 500,
-              color: role.live ? C.link : C.inkMute,
-            }}
-          >
-            {role.period}
-          </span>
-          <span style={{ ...T.meta, fontSize: 13 }}>{role.context}</span>
-        </div>
-
-        <h3
-          style={{
-            fontFamily: F.display,
-            fontSize: "clamp(20px, 2.2vw, 23px)",
-            fontWeight: 600,
-            letterSpacing: "-0.022em",
-            color: C.ink,
-            margin: "0 0 4px",
-            lineHeight: 1.2,
-          }}
-        >
-          {role.title}
-        </h3>
-
-        <div
-          style={{
-            fontFamily: F.text,
-            fontSize: 16,
-            color: C.inkSoft,
-            marginBottom: 16,
-            fontWeight: 500,
-          }}
-        >
-          {role.company}
-        </div>
-
-        <ul style={{ listStyle: "none", display: "flex", flexDirection: "column", gap: 10, margin: 0, padding: 0 }}>
-          {role.bullets.map((bullet, j) => (
-            <li
-              key={j}
-              style={{
-                fontFamily: F.text,
-                fontSize: 15,
-                lineHeight: 1.56,
-                color: C.inkSoft,
-                paddingLeft: 16,
-                position: "relative",
-              }}
-            >
-              <span
-                aria-hidden="true"
-                style={{
-                  position: "absolute",
-                  left: 0,
-                  top: "0.58em",
-                  width: 5,
-                  height: 5,
-                  borderRadius: "50%",
-                  background: role.live ? C.blue : C.inkMute,
-                }}
-              />
-              {bullet}
-            </li>
-          ))}
-        </ul>
-      </article>
-    </div>
-  );
-}
-
 export default function Resume() {
   return (
-    <div
-      style={{
-        background: C.bg,
-        color: C.ink,
-        fontFamily: F.text,
-        minHeight: "100vh",
-      }}
-    >
-      <div
-        style={{
-          maxWidth: L.max,
-          margin: "0 auto",
-          padding: `clamp(18px, 2.6vw, 30px) ${L.gutter} clamp(36px, 5vw, 56px)`,
-          display: "flex",
-          flexDirection: "column",
-          gap: L.shellGap,
-        }}
-      >
-        <main style={{ display: "flex", flexDirection: "column", gap: L.shellGap }}>
-          {/* Hero Shell */}
-          <section
-            className="apple-shell apple-shell-surface"
-            style={{ padding: `clamp(30px, 5vw, 60px) clamp(24px, 4.5vw, 52px)` }}
-          >
-            <span
-              className="apple-chip"
-              style={{
-                display: "inline-flex",
-                padding: "6px 12px",
-                background: C.tray,
-                border: `1px solid ${C.rule}`,
-                ...T.eyebrow,
-                marginBottom: 20,
-              }}
+    <div className="bento-wrap resume-page">
+      <main style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+        {/* Executive CV Header */}
+        <section className="lg-surface sq-xl section-shell">
+          <h1 className="hero-h1">Al Sharma</h1>
+          <div className="hero-subline">
+            <span className="dock-green-pill pill">Curriculum Vit&aelig;</span>
+            <span>Post-sales executive for developer platforms &middot; Austin, TX</span>
+          </div>
+          <p className="hero-lead" style={{ maxWidth: "60ch" }}>
+            Fifteen-plus years building post-sales organizations that protect and grow enterprise
+            revenue: $125M+ cumulative ARR book, 135%+ net revenue retention, and 34+ technical CSMs,
+            engineers, and specialists hired and developed across developer platforms, AppSec, and
+            cloud infrastructure.
+          </p>
+
+          <div className="hero-actions no-print">
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent("open-contact"))}
+              className="apple-btn-primary pill"
             >
-              Curriculum vit&aelig;
-            </span>
-            <h1 style={{ ...T.h1, margin: "0 0 18px" }}>Al Sharma.</h1>
-            <p
-              style={{
-                fontFamily: F.display,
-                fontWeight: 600,
-                fontSize: "clamp(22px, 2.6vw, 32px)",
-                lineHeight: 1.12,
-                letterSpacing: "-0.028em",
-                color: C.ink,
-                maxWidth: 720,
-                margin: "0 0 14px",
-              }}
+              Get in touch
+            </button>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="apple-btn-secondary pill"
             >
-              Post-sales executive for developer platforms.
-            </p>
-            <p
-              style={{
-                ...T.lede,
-                maxWidth: 660,
-                margin: "0 0 26px",
-              }}
+              Print / Save PDF
+            </button>
+            <a
+              href="https://www.linkedin.com/in/alsharma"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="apple-btn-secondary pill"
             >
-              15+ years building post-sales organizations that protect and grow
-              revenue. Cumulative book exceeding $125M ARR across developer
-              platforms, application security, and cloud infrastructure.
-            </p>
-            <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-              <span
-                className="apple-chip"
+              linkedin.com/in/alsharma &#8599;
+            </a>
+            <a href="mailto:hello@darkvectorcognition.ai" className="apple-btn-secondary pill">
+              hello@darkvectorcognition.ai
+            </a>
+          </div>
+
+          <div className="stat-strip" style={{ marginTop: 28 }}>
+            {SUMMARY_STATS.map((s) => (
+              <div key={s.l} className="stat-cell">
+                <strong>{s.n}</strong>
+                <span>{s.l}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Signature Capabilities (3 Balanced Executive Pillars) */}
+        <section className="lg-surface sq-xl section-shell">
+          <div className="sec-head">
+            <div>
+              <h2 className="sec-h2">What I bring to the room</h2>
+              <p className="sec-sub">Three pillars across enterprise post-sales leadership, delivery, and AI-native systems.</p>
+            </div>
+          </div>
+          <div className="pillars-grid">
+            {CAPABILITY_PILLARS.map((pillar) => (
+              <article
+                key={pillar.title}
+                className="sq-lg"
                 style={{
-                  display: "inline-flex",
-                  alignItems: "center",
-                  minHeight: 44,
-                  padding: "0 14px",
                   background: C.tray,
-                  border: `1px solid ${C.rule}`,
-                  fontSize: 14,
-                  fontWeight: 500,
-                  color: C.inkSoft,
+                  padding: "22px 24px",
+                  display: "flex",
+                  flexDirection: "column",
+                  gap: 12,
                 }}
               >
-                Austin, TX
-              </span>
-              <a
-                href="https://www.linkedin.com/in/alsharma"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="apple-also-chip apple-chip"
-                style={{ color: C.link, fontSize: 14 }}
-              >
-                linkedin.com/in/alsharma
-              </a>
-              <a
-                href="mailto:hello@darkvectorcognition.ai"
-                className="apple-also-chip apple-chip"
-                style={{ color: C.link, fontSize: 14 }}
-              >
-                hello@darkvectorcognition.ai
-              </a>
-            </div>
-          </section>
-
-          {/* Capabilities Shell */}
-          <section
-            className="apple-shell apple-shell-surface"
-            style={{ padding: `${L.shellPad}` }}
-          >
-            <Reveal>
-              <p style={{ ...T.eyebrow, marginBottom: 12 }}>Signature capabilities</p>
-              <h2 style={{ ...T.h2, marginBottom: "clamp(26px, 3.5vw, 42px)" }}>
-                What I bring to the room.
-              </h2>
-            </Reveal>
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))",
-                gap: 12,
-              }}
-            >
-              {CAPABILITIES.map((cap, i) => (
-                <Reveal key={cap} delay={Math.min(i * 0.02, 0.16)}>
-                  <div
-                    className="apple-control"
-                    style={{
-                      background: C.tray,
-                      border: `1px solid ${C.rule}`,
-                      padding: "16px 18px",
-                      fontFamily: F.text,
-                      fontSize: 15,
-                      fontWeight: 500,
-                      color: C.ink,
-                      lineHeight: 1.4,
-                      height: "100%",
-                    }}
-                  >
-                    {cap}
-                  </div>
-                </Reveal>
-              ))}
-            </div>
-          </section>
-
-          {/* Experience Shell */}
-          <section
-            className="apple-shell apple-shell-surface"
-            style={{ padding: `${L.shellPad}` }}
-          >
-            <div style={{ maxWidth: 860, margin: "0 auto" }}>
-              <Reveal>
-                <p style={{ ...T.eyebrow, marginBottom: 12 }}>Experience</p>
-                <h2 style={{ ...T.h2, marginBottom: "clamp(28px, 3.8vw, 44px)" }}>The arc.</h2>
-              </Reveal>
-              <div>
-                {EXPERIENCE.map((role, i) => (
-                  <TimelineRole
-                    key={`${role.company}-${role.title}`}
-                    role={role}
-                    index={i}
-                    last={i === EXPERIENCE.length - 1}
-                  />
-                ))}
-              </div>
-            </div>
-          </section>
-
-          {/* Education + Credentials Shell */}
-          <section
-            className="apple-shell apple-shell-surface"
-            style={{ padding: 14 }}
-          >
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))",
-                gap: 14,
-              }}
-            >
-              <Reveal>
-                <div
-                  className="apple-media"
-                  style={{
-                    background: C.tray,
-                    border: `1px solid ${C.rule}`,
-                    padding: "clamp(22px, 2.6vw, 28px)",
-                    height: "100%",
-                  }}
-                >
-                  <p style={{ ...T.eyebrow, marginBottom: 18 }}>Education</p>
-                  <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-                    {EDUCATION.map((edu, idx) => (
-                      <div
-                        key={edu.degree}
-                        style={{
-                          paddingBottom: idx === EDUCATION.length - 1 ? 0 : 16,
-                          borderBottom:
-                            idx === EDUCATION.length - 1 ? "none" : `1px solid ${C.rule}`,
-                        }}
-                      >
-                        <div
-                          style={{
-                            fontFamily: F.display,
-                            fontSize: 18,
-                            fontWeight: 600,
-                            color: C.ink,
-                            letterSpacing: "-0.018em",
-                            marginBottom: 4,
-                          }}
-                        >
-                          {edu.degree}
-                        </div>
-                        <div style={{ fontFamily: F.text, fontSize: 15, color: C.inkSoft }}>
-                          {edu.school}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </Reveal>
-              <Reveal delay={0.08}>
-                <div
-                  className="apple-media"
-                  style={{
-                    background: C.tray,
-                    border: `1px solid ${C.rule}`,
-                    padding: "clamp(22px, 2.6vw, 28px)",
-                    height: "100%",
-                  }}
-                >
-                  <p style={{ ...T.eyebrow, marginBottom: 18 }}>Credentials</p>
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
-                    {CERTS.map((cert) => (
-                      <div
-                        key={cert}
-                        className="apple-chip"
-                        style={{
-                          background: C.surface,
-                          border: `1px solid ${C.rule}`,
-                          padding: "9px 14px",
-                          fontFamily: F.text,
-                          fontSize: 13,
-                          fontWeight: 500,
-                          color: C.ink,
-                          letterSpacing: "-0.008em",
-                        }}
-                      >
-                        {cert}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </Reveal>
-            </div>
-          </section>
-
-          {/* AI Systems Apple Pro Dark Shell */}
-          <section
-            className="apple-shell apple-shell-dark apple-dark-surface"
-            style={{
-              padding: `clamp(44px, 6vw, 80px) clamp(24px, 4.5vw, 56px)`,
-              textAlign: "center",
-            }}
-          >
-            <div style={{ maxWidth: 820, margin: "0 auto" }}>
-              <Reveal>
-                <p
-                  style={{
-                    fontFamily: F.text,
-                    fontSize: 12,
-                    letterSpacing: "0.08em",
-                    textTransform: "uppercase",
-                    color: C.darkBlue,
-                    margin: "0 0 18px",
-                    fontWeight: 600,
-                  }}
-                >
-                  AI systems and technical depth
-                </p>
-                <h2
+                <h3
                   style={{
                     fontFamily: F.display,
-                    fontWeight: 600,
-                    fontSize: "clamp(30px, 4.2vw, 48px)",
-                    lineHeight: 1.08,
-                    letterSpacing: "-0.03em",
-                    margin: "0 0 18px",
-                    color: C.darkInk,
+                    fontSize: 19,
+                    fontWeight: 700,
+                    letterSpacing: "-0.02em",
+                    color: C.ink,
                   }}
                 >
-                  I build the agents I&apos;d want enterprises to use.
-                </h2>
-                <p
+                  {pillar.title}
+                </h3>
+                <ul
                   style={{
-                    fontFamily: F.text,
-                    fontWeight: 400,
-                    fontSize: "clamp(18px, 2vw, 23px)",
-                    lineHeight: 1.45,
-                    letterSpacing: "-0.014em",
-                    color: C.darkInkMute,
-                    margin: "0 auto",
-                    maxWidth: 680,
+                    listStyle: "none",
+                    margin: 0,
+                    padding: 0,
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: 8,
                   }}
                 >
-                  MCP-based knowledge systems, agentic AI workflows, local LLM
-                  evaluation environments, and multi-agent orchestration patterns
-                  for post-sales teams.
-                </p>
-              </Reveal>
-            </div>
-          </section>
-        </main>
+                  {pillar.items.map((item) => (
+                    <li
+                      key={item}
+                      style={{
+                        fontSize: 14.5,
+                        lineHeight: 1.5,
+                        color: C.inkSoft,
+                        paddingLeft: 14,
+                        position: "relative",
+                      }}
+                    >
+                      <span
+                        aria-hidden="true"
+                        style={{
+                          position: "absolute",
+                          left: 0,
+                          top: "0.58em",
+                          width: 5,
+                          height: 5,
+                          borderRadius: "50%",
+                          background: C.inkMute,
+                        }}
+                      />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            ))}
+          </div>
+        </section>
 
-        {/* Footer Shell */}
-        <footer
-          className="apple-shell apple-shell-surface"
-          style={{
-            padding: "20px 24px",
-            fontFamily: F.text,
-            fontSize: 13,
-            color: C.inkMute,
-            textAlign: "center",
-          }}
-        >
-          {"\u00A9 2026 Al Sharma. Built in Austin."}
+        {/* Chronological Experience Grouped by Company */}
+        <section className="lg-surface sq-xl section-shell">
+          <div className="sec-head">
+            <div>
+              <h2 className="sec-h2">Experience</h2>
+              <p className="sec-sub">Enterprise leadership across Port.io, Harness, Snyk, HashiCorp, and Western Digital.</p>
+            </div>
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+            {EXPERIENCE_COMPANIES.map((org) => (
+              <article
+                key={org.company}
+                className="sq-lg resume-org-card"
+                style={{
+                  background: C.tray,
+                  padding: "26px 28px",
+                }}
+              >
+                <div
+                  style={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    justifyContent: "space-between",
+                    alignItems: "baseline",
+                    gap: 10,
+                    paddingBottom: 14,
+                    borderBottom: `1px solid ${C.rule}`,
+                    marginBottom: 18,
+                  }}
+                >
+                  <div style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", gap: "6px 12px" }}>
+                    <h3
+                      style={{
+                        fontFamily: F.display,
+                        fontSize: 24,
+                        fontWeight: 700,
+                        letterSpacing: "-0.025em",
+                        color: C.ink,
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 8,
+                      }}
+                    >
+                      {org.company}
+                      {org.live && (
+                        <span
+                          className="live-dot"
+                          role="img"
+                          title="Current role"
+                          aria-label="Current role"
+                        />
+                      )}
+                    </h3>
+                    <span style={{ fontSize: 14.5, fontWeight: 500, color: C.inkMute }}>
+                      {org.context}
+                    </span>
+                  </div>
+                  <span
+                    style={{
+                      fontFamily: F.mono,
+                      fontSize: 12.5,
+                      fontVariantNumeric: "tabular-nums",
+                      color: org.live ? "var(--green)" : C.inkMute,
+                    }}
+                  >
+                    {org.tenure}
+                  </span>
+                </div>
+
+                <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
+                  {org.roles.map((role) => (
+                    <div key={role.title}>
+                      <div
+                        style={{
+                          display: "flex",
+                          flexWrap: "wrap",
+                          justifyContent: "space-between",
+                          alignItems: "baseline",
+                          gap: 8,
+                          marginBottom: 10,
+                        }}
+                      >
+                        <h4
+                          style={{
+                            fontFamily: F.display,
+                            fontSize: 18.5,
+                            fontWeight: 700,
+                            letterSpacing: "-0.018em",
+                            color: C.ink,
+                          }}
+                        >
+                          {role.title}
+                        </h4>
+                        {org.roles.length > 1 && (
+                          <span
+                            style={{
+                              fontFamily: F.mono,
+                              fontSize: 12,
+                              fontVariantNumeric: "tabular-nums",
+                              color: C.inkMute,
+                            }}
+                          >
+                            {role.period}
+                          </span>
+                        )}
+                      </div>
+                      <ul
+                        style={{
+                          listStyle: "none",
+                          display: "flex",
+                          flexDirection: "column",
+                          gap: 9,
+                          margin: 0,
+                          padding: 0,
+                        }}
+                      >
+                        {role.bullets.map((b, idx) => (
+                          <li
+                            key={idx}
+                            style={{
+                              fontSize: 15,
+                              lineHeight: 1.58,
+                              color: C.inkSoft,
+                              paddingLeft: 16,
+                              position: "relative",
+                              maxWidth: "58ch",
+                            }}
+                          >
+                            <span
+                              aria-hidden="true"
+                              style={{
+                                position: "absolute",
+                                left: 0,
+                                top: "0.62em",
+                                width: 5,
+                                height: 5,
+                                borderRadius: "50%",
+                                background: org.live ? "var(--green)" : C.inkMute,
+                              }}
+                            />
+                            {b}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* Education & Credentials */}
+        <section className="exec-split" aria-label="Education and technical credentials">
+          <div className="lg-surface sq-xl section-shell">
+            <h2 className="sec-h2" style={{ fontSize: 28, marginBottom: 18 }}>
+              Education
+            </h2>
+            <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+              {EDUCATION.map((edu) => (
+                <div key={edu.degree} className="sq-md" style={{ background: C.tray, padding: "16px 20px" }}>
+                  <div style={{ fontFamily: F.display, fontSize: 18, fontWeight: 700, color: C.ink }}>
+                    {edu.degree}
+                  </div>
+                  <div style={{ marginTop: 4, fontSize: 15, color: C.inkMute }}>{edu.school}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="lg-surface sq-xl section-shell">
+            <h2 className="sec-h2" style={{ fontSize: 28, marginBottom: 18 }}>
+              Certifications &amp; AI systems
+            </h2>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 18 }}>
+              {CERTS.map((cert) => (
+                <span
+                  key={cert}
+                  className="pill"
+                  style={{
+                    background: C.tray,
+                    padding: "8px 14px",
+                    fontSize: 13.5,
+                    fontWeight: 500,
+                    color: C.ink,
+                  }}
+                >
+                  {cert}
+                </span>
+              ))}
+            </div>
+            <p style={{ fontSize: 15, lineHeight: 1.56, color: C.inkSoft, maxWidth: "56ch" }}>
+              Hands-on builder of MCP knowledge integrations, deterministic PR &amp; SQL verification
+              (MergeLock), SEC XBRL data infrastructure (filings.tools), and multi-agent post-sales
+              workflows.
+            </p>
+          </div>
+        </section>
+
+        <footer className="lg-surface sq-xl footer-bar">
+          <div>&copy; 2026 Al Sharma &middot; Built in Austin, Texas</div>
+          <a href="mailto:hello@darkvectorcognition.ai" className="apple-text-link">
+            hello@darkvectorcognition.ai
+          </a>
         </footer>
-      </div>
+      </main>
     </div>
   );
 }

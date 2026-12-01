@@ -1,1033 +1,806 @@
-import { useState, useEffect, useCallback } from "react";
-import { C, F, L, T, wordmark } from "../design.js";
-import momentSample from "../assets/shipped/moment-sample.webp";
-import quartermasterCapture from "../assets/shipped/quartermaster-desktop.webp";
+import { useState, useRef } from "react";
+import { useTheme } from "../theme.js";
+import { SHIPPED_CATALOG, routeToHref, handleSpaClick } from "../catalog.js";
+import imgMergeLock from "../assets/shipped/dvc-mergelock.webp";
+import imgFilings from "../assets/shipped/filings.webp";
+import imgPdfmd from "../assets/shipped/pdfmd.webp";
+import imgMapLedger from "../assets/shipped/mapledger.webp";
+import imgMoment from "../assets/shipped/moment-sample.webp";
+import imgQuarterMaster from "../assets/shipped/quartermaster-desktop.webp";
+import imgFileRoom from "../assets/shipped/fileroom.webp";
+import imgGrandMornings from "../assets/shipped/grandmornings.webp";
+import imgWitness from "../assets/shipped/witness.webp";
+import imgHelm from "../assets/shipped/helm.webp";
+import imgFilmBeforeRuins from "../assets/shipped/film-before-ruins.webp";
+import imgFilmVatican from "../assets/shipped/film-vatican.webp";
+import imgFilmChineseAi from "../assets/shipped/film-chinese-ai.webp";
+import imgTheTell from "../assets/explorations/the-tell.jpg";
+import imgSoftwareFactory from "../assets/explorations/software-factory.jpg";
+import imgEmergentLifeLab from "../assets/explorations/emergent-life-lab.jpg";
+import imgOperatorCard from "../assets/operator/m101-pinwheel-card.webp";
+import imgValDiFunes from "../pages/travel/images/val-di-funes.jpg";
+
+const SHIPPED_IMAGES = {
+  mergelock: imgMergeLock,
+  filings: imgFilings,
+  mapledger: imgMapLedger,
+  moment: imgMoment,
+  quartermaster: imgQuarterMaster,
+  pdfmd: imgPdfmd,
+  fileroom: imgFileRoom,
+  grandmornings: imgGrandMornings,
+  witness: imgWitness,
+  helm: imgHelm,
+};
+
+const STAGE_ITEMS = [
+  {
+    key: "mergelock",
+    tab: "MergeLock",
+    title: "MergeLock",
+    desc: "Deterministic PR & Remote MCP integrity check with Ed25519 receipts and zero stored diffs.",
+    img: imgMergeLock,
+    alt: "MergeLock deterministic pull-request and Remote MCP verification interface",
+    href: "https://darkvectorcognition.ai/mergelock/",
+    ctaLabel: "Open live",
+  },
+  {
+    key: "mapledger",
+    tab: "MapLedger",
+    title: "MapLedger",
+    desc: "Cited zoning, pending cases, and municipal lot files for Austin and Nashville parcels.",
+    img: imgMapLedger,
+    alt: "MapLedger parcel zoning and municipal records map",
+    href: "https://mapledger.app",
+    ctaLabel: "Open live",
+  },
+  {
+    key: "quartermaster",
+    tab: "QuarterMaster",
+    title: "QuarterMaster",
+    desc: "Six situation rooms, 38 object dossiers, and Field Manual Vol. I on taste and hospitality.",
+    img: imgQuarterMaster,
+    alt: "QuarterMaster room-first menswear and hospitality manual",
+    href: "https://quartermaster.style",
+    ctaLabel: "Open live",
+  },
+  {
+    key: "factory",
+    tab: "Software Factory",
+    title: "The Software Factory",
+    desc: "One of 20 interactive essays: walk inside a playable CI/CD pipeline inspecting supply-chain risk.",
+    img: imgSoftwareFactory,
+    alt: "The Software Factory playable software delivery essay",
+    route: "software-factory",
+    ctaLabel: "Launch essay",
+  },
+];
 
 const CAREER = [
-  { co: "Port.io", role: "Head of Technical Success Managers, AMER", yr: "2025 - Present", live: true },
-  { co: "Harness", role: "Manager, Technical Customer Success / Senior Technical Program Manager", yr: "2023 - 2025" },
-  { co: "Snyk", role: "Sr. Manager, Technical Success - Strategic Accounts", yr: "2021 - 2023" },
-  { co: "HashiCorp", role: "Enterprise User Success Manager", yr: "2021" },
-  { co: "Western Digital", role: "Staff Enterprise TAM", yr: "2013 - 2021" },
-  { co: "Element Energy", role: "Business Development Consultant", yr: "2010 - 2012" },
+  {
+    co: "Port.io",
+    role: "Head of Technical Success Managers, AMER · Built Americas practice from scratch, 3-pillar delivery standard, MCP CS workflows",
+    yr: "2025 - Now",
+    live: true,
+  },
+  {
+    co: "Harness",
+    role: "Sr. Technical Program Manager & Manager, Technical CS · $45M+ ARR across 7 flagship enterprise relationships",
+    yr: "2023 - 2025",
+  },
+  {
+    co: "Snyk",
+    role: "Sr. Manager, Technical Success & CSG · Scaled enterprise technical CS on a $100M+ ARR book at 135%+ NRR",
+    yr: "2021 - 2023",
+  },
+  {
+    co: "HashiCorp",
+    role: "Enterprise User Success Manager · Pre-IPO cloud operating model, Terraform, Vault & service mesh",
+    yr: "2021",
+  },
+  {
+    co: "Western Digital",
+    role: "Staff Enterprise TAM · Cross-functional engineering leadership & global quality compliance ($16B Fortune 200)",
+    yr: "2013 - 2021",
+  },
+  {
+    co: "Element Energy",
+    role: "Business Development Consultant · Solar & hybrid wind-solar market entry across India and SE Asia",
+    yr: "2010 - 2012",
+  },
 ];
-
-// Hash is the router here, so same-page jumps scroll instead of setting it.
-function scrollToId(id) {
-  const el = document.getElementById(id);
-  if (!el) return;
-  const top = el.getBoundingClientRect().top + window.scrollY - (L.navH + 16);
-  window.scrollTo({ top, behavior: "smooth" });
-}
-
-function useNarrow(maxWidth = 760) {
-  const query = `(max-width: ${maxWidth}px)`;
-  const [narrow, setNarrow] = useState(() => window.matchMedia(query).matches);
-  useEffect(() => {
-    const mq = window.matchMedia(query);
-    const onChange = (e) => setNarrow(e.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, [query]);
-  return narrow;
-}
-
-function EyebrowChip({ children, dark = false }) {
-  return (
-    <span
-      className="apple-chip"
-      style={{
-        display: "inline-flex",
-        alignItems: "center",
-        maxWidth: "100%",
-        padding: "6px 12px",
-        background: dark ? "rgba(255, 255, 255, 0.08)" : C.tray,
-        border: `1px solid ${dark ? C.darkRule : C.rule}`,
-        fontFamily: F.text,
-        fontSize: 12,
-        fontWeight: 600,
-        lineHeight: 1.4,
-        letterSpacing: "0.04em",
-        textTransform: "uppercase",
-        color: dark ? C.darkInkMute : C.inkMute,
-      }}
-    >
-      {children}
-    </span>
-  );
-}
-
-function Nav({ onNav }) {
-  const narrow = useNarrow();
-  const [open, setOpen] = useState(false);
-  const drawerOpen = narrow && open;
-
-  useEffect(() => {
-    if (!drawerOpen) return undefined;
-    const onKeyDown = (e) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("keydown", onKeyDown);
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = "";
-    };
-  }, [drawerOpen]);
-
-  const contact = () => window.dispatchEvent(new CustomEvent("open-contact"));
-  const items = [
-    { label: "R\u00E9sum\u00E9", note: "Curriculum vit\u00E6", run: () => onNav("resume") },
-    { label: "Thesis", note: "How I run post-sales", href: "#thesis", same: true },
-    { label: "Shipped", note: "What I have built", href: "#shipped", same: true },
-    { label: "DVC", note: "darkvectorcognition.ai \u2197", href: "https://darkvectorcognition.ai" },
-  ];
-
-  const rowStyle = {
-    display: "grid",
-    gridTemplateColumns: "34px 1fr",
-    gap: "2px 10px",
-    width: "100%",
-    padding: "16px 18px",
-    background: C.tray,
-    border: `1px solid ${C.rule}`,
-    textAlign: "left",
-    cursor: "pointer",
-    textDecoration: "none",
-    alignItems: "center",
-  };
-
-  return (
-    <>
-    <nav
-      aria-label="Primary"
-      className={drawerOpen ? "apple-nav-bar apple-nav-bar-open" : "apple-nav-bar"}
-      style={{
-        position: "sticky",
-        top: 0,
-        zIndex: 50,
-        borderBottom: `1px solid ${C.rule}`,
-        height: L.navH,
-      }}
-    >
-      <div
-        style={{
-          maxWidth: L.max,
-          margin: "0 auto",
-          padding: `0 ${L.gutter}`,
-          height: "100%",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 16,
-        }}
-      >
-        <a href="/" aria-label="Al Sharma, home" style={wordmark}>
-          Al Sharma
-        </a>
-        {narrow ? (
-          <button
-            type="button"
-            aria-expanded={drawerOpen}
-            aria-controls="site-drawer"
-            onClick={() => setOpen((v) => !v)}
-            className="apple-btn-secondary apple-control"
-            style={{ minHeight: 44, padding: "0 16px", fontSize: 14 }}
-          >
-            {drawerOpen ? "Close" : "Menu"}
-          </button>
-        ) : (
-          <div style={{ display: "flex", alignItems: "center", gap: "clamp(4px, 1.4vw, 14px)" }}>
-            {items.map((it) =>
-              it.same ? (
-                <button
-                  key={it.label}
-                  type="button"
-                  onClick={() => scrollToId(it.href.slice(1))}
-                  className="apple-nav-link apple-pill"
-                >
-                  {it.label}
-                </button>
-              ) : it.href ? (
-                <a
-                  key={it.label}
-                  href={it.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="apple-nav-link apple-pill"
-                >
-                  {it.label}
-                </a>
-              ) : (
-                <button
-                  key={it.label}
-                  type="button"
-                  onClick={it.run}
-                  className="apple-nav-link apple-pill"
-                >
-                  {it.label}
-                </button>
-              )
-            )}
-            <button
-              type="button"
-              onClick={contact}
-              className="apple-btn-primary apple-pill"
-              style={{ minHeight: 44, padding: "0 18px", fontSize: 14, marginLeft: 4 }}
-            >
-              Get in touch
-            </button>
-          </div>
-        )}
-      </div>
-    </nav>
-    {drawerOpen && (
-      <>
-        <div
-          onClick={() => setOpen(false)}
-          aria-hidden="true"
-          style={{
-            position: "fixed",
-            inset: `${L.navH}px 0 0 0`,
-            background: "rgba(0, 0, 0, 0.24)",
-            backdropFilter: "blur(8px)",
-            WebkitBackdropFilter: "blur(8px)",
-            zIndex: 49,
-          }}
-        />
-        <div
-          id="site-drawer"
-          className="apple-shell apple-shell-surface"
-          style={{
-            position: "fixed",
-            top: L.navH + 10,
-            left: 12,
-            right: 12,
-            maxHeight: `calc(100dvh - ${L.navH + 22}px)`,
-            padding: 14,
-            overflowY: "auto",
-            zIndex: 51,
-            display: "flex",
-            flexDirection: "column",
-            gap: 10,
-          }}
-        >
-            {items.map((it, i) => {
-              const inner = (
-                <>
-                  <span
-                    style={{
-                      fontFamily: F.mono,
-                      fontSize: 12,
-                      fontWeight: 500,
-                      color: C.inkMute,
-                      gridRow: "1 / 3",
-                    }}
-                  >
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                  <strong
-                    style={{
-                      fontFamily: F.display,
-                      fontWeight: 600,
-                      fontSize: 20,
-                      letterSpacing: "-0.025em",
-                      color: C.ink,
-                    }}
-                  >
-                    {it.label}
-                  </strong>
-                  <em style={{ ...T.meta, fontStyle: "normal" }}>{it.note}</em>
-                </>
-              );
-              return it.href && !it.same ? (
-                <a
-                  key={it.label}
-                  href={it.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="apple-media"
-                  style={rowStyle}
-                  onClick={() => setOpen(false)}
-                >
-                  {inner}
-                </a>
-              ) : (
-                <button
-                  key={it.label}
-                  type="button"
-                  className="apple-media"
-                  style={rowStyle}
-                  onClick={() => {
-                    setOpen(false);
-                    if (it.same) scrollToId(it.href.slice(1));
-                    else it.run();
-                  }}
-                >
-                  {inner}
-                </button>
-              );
-            })}
-            <button
-              type="button"
-              onClick={() => {
-                setOpen(false);
-                contact();
-              }}
-              className="apple-btn-primary apple-pill"
-              style={{ width: "100%", marginTop: 6 }}
-            >
-              Get in touch
-            </button>
-          </div>
-        </>
-      )}
-    </>
-  );
-}
-
-function Hero({ onNav }) {
-  return (
-    <section
-      className="apple-shell apple-shell-surface"
-      style={{
-        padding: `clamp(32px, 5.5vw, 68px) clamp(24px, 4.5vw, 56px)`,
-      }}
-    >
-      <EyebrowChip>{"Austin, Texas \u00B7 Post-sales leadership \u00B7 Builder"}</EyebrowChip>
-      <h1
-        style={{
-          ...T.h1,
-          margin: "22px 0 26px",
-          fontSize: "clamp(50px, 8.2vw, 112px)",
-          lineHeight: 0.98,
-          letterSpacing: "-0.045em",
-        }}
-      >
-        Al Sharma.
-      </h1>
-      <div
-        style={{
-          display: "grid",
-          gap: "clamp(20px, 4vw, 56px)",
-          alignItems: "start",
-          gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 340px), 1fr))",
-        }}
-      >
-        <p
-          style={{
-            fontFamily: F.display,
-            fontWeight: 600,
-            fontSize: "clamp(24px, 2.8vw, 34px)",
-            lineHeight: 1.12,
-            letterSpacing: "-0.03em",
-            color: C.ink,
-            margin: 0,
-            maxWidth: 500,
-          }}
-        >
-          Post-sales executive for developer platforms.
-        </p>
-        <div>
-          <p style={{ ...T.lede, maxWidth: 580 }}>
-            Fifteen years running customer success, support and services through
-            developer-platform scale-ups (HashiCorp, Snyk, Harness) and now
-            Technical Success for the Americas at Port. I build the AI agents I
-            ask enterprise customers to adopt, and I ship them.
-          </p>
-          <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 28 }}>
-            <button
-              type="button"
-              onClick={() => window.dispatchEvent(new CustomEvent("open-contact"))}
-              className="apple-btn-primary apple-pill"
-            >
-              Get in touch <span aria-hidden="true">{"\u2192"}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => onNav("resume")}
-              className="apple-btn-secondary apple-pill"
-            >
-              Read the r&eacute;sum&eacute;
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-const PROOF = [
-  { n: "$125M", l: "cumulative ARR book", sub: "developer platforms, AppSec, cloud infra" },
-  { n: "135%+", l: "net revenue retention", sub: "Snyk enterprise portfolio" },
-  { n: "12+", l: "technical CSMs hired & developed", sub: "career frameworks, enablement, $100M+ book" },
-  { n: "3", l: "post-sales orgs built or rebuilt", sub: "Snyk \u00B7 Harness \u00B7 Port" },
-];
-
-function ProofBar() {
-  return (
-    <section
-      aria-label="Track record"
-      className="apple-shell apple-shell-surface"
-      style={{ padding: 14 }}
-    >
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))",
-          gap: 12,
-        }}
-      >
-        {PROOF.map((p) => (
-          <div
-            key={p.l}
-            className="apple-media"
-            style={{
-              background: C.tray,
-              border: `1px solid ${C.rule}`,
-              padding: "26px clamp(18px, 2.2vw, 26px)",
-            }}
-          >
-            <div
-              style={{
-                fontFamily: F.display,
-                fontWeight: 600,
-                fontSize: "clamp(34px, 3.8vw, 48px)",
-                letterSpacing: "-0.04em",
-                lineHeight: 1,
-                color: C.ink,
-                fontVariantNumeric: "tabular-nums",
-              }}
-            >
-              {p.n}
-            </div>
-            <div
-              style={{
-                fontFamily: F.text,
-                fontSize: 16,
-                fontWeight: 500,
-                color: C.ink,
-                marginTop: 12,
-                letterSpacing: "-0.01em",
-              }}
-            >
-              {p.l}
-            </div>
-            <div style={{ ...T.meta, marginTop: 6 }}>{p.sub}</div>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-function SectionHead({ eyebrow, title, children }) {
-  return (
-    <div
-      style={{
-        display: "grid",
-        gap: "clamp(16px, 3vw, 48px)",
-        alignItems: "end",
-        gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 340px), 1fr))",
-        marginBottom: "clamp(28px, 3.5vw, 44px)",
-      }}
-    >
-      <div>
-        <p style={T.eyebrow}>{eyebrow}</p>
-        <h2 style={{ ...T.h2, marginTop: 12 }}>{title}</h2>
-      </div>
-      {children ? <p style={{ ...T.body, maxWidth: 500 }}>{children}</p> : null}
-    </div>
-  );
-}
 
 const THESES = [
   {
-    k: "01",
-    t: "Agents dissolve absorbed complexity.",
-    b: "Any product whose moat is \u201Cwe aggregate context so you don\u2019t have to\u201D is exposed the moment agents do that aggregation natively. Post-sales has to sell outcomes the agent can\u2019t reach on its own, or it is selling a shrinking asset.",
+    t: "Agents dissolve absorbed complexity",
+    b: "Any software whose moat is aggregating context so humans do not have to is exposed the moment agents aggregate natively. Post-sales must anchor on outcomes an agent cannot reach alone.",
   },
   {
-    k: "02",
-    t: "Telemetry is the durable layer.",
-    b: "Agents generate data; they don\u2019t replace it. Observability, audit and evidence get structurally safer as workflows go agent-native, so that is where a post-sales org should anchor its value and its renewals.",
+    t: "Telemetry and verification are the durable layer",
+    b: "Agents generate volume; they do not replace ground truth. Observability, deterministic verification, and audit evidence become more valuable as workflows turn autonomous.",
   },
   {
-    k: "03",
-    t: "Security has to stay a third party.",
-    b: "Codegen vendors can\u2019t credibly police their own output. An agnostic layer has to do it, which is why the customer-engineering motion around AI security is a leadership job, not a support queue.",
+    t: "Security must remain a third party",
+    b: "Code-generation vendors cannot credibly grade their own homework. Independent verification makes AI customer engineering an executive discipline rather than a ticket queue.",
   },
 ];
 
-function Thesis() {
-  return (
-    <section
-      id="thesis"
-      className="apple-shell apple-shell-surface"
-      style={{ padding: `${L.shellPad}` }}
-    >
-      <SectionHead
-        eyebrow="Operating thesis"
-        title="What changes about post-sales when the customer is an agent."
-      />
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))",
-          gap: 14,
-        }}
-      >
-        {THESES.map((x) => (
-          <article
-            key={x.k}
-            className="apple-card"
-            style={{
-              background: C.tray,
-              border: `1px solid ${C.rule}`,
-              padding: "clamp(22px, 2.6vw, 30px)",
-              display: "flex",
-              flexDirection: "column",
-            }}
-          >
-            <span
-              className="apple-chip"
-              style={{
-                alignSelf: "flex-start",
-                padding: "4px 10px",
-                background: C.surface,
-                border: `1px solid ${C.rule}`,
-                fontFamily: F.mono,
-                fontSize: 12,
-                fontWeight: 500,
-                color: C.link,
-              }}
-            >
-              {x.k}
-            </span>
-            <h3 style={{ ...T.h3, margin: "clamp(24px, 3vw, 40px) 0 12px" }}>{x.t}</h3>
-            <p style={{ ...T.small, fontSize: 15.5 }}>{x.b}</p>
-          </article>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-function CareerStrip({ onNav }) {
-  return (
-    <section
-      className="apple-shell apple-shell-surface"
-      style={{ padding: `${L.shellPad}` }}
-    >
-      <SectionHead eyebrow="Career" title="The arc." />
-      <div
-        className="apple-card"
-        style={{
-          background: C.tray,
-          border: `1px solid ${C.rule}`,
-          padding: "4px clamp(18px, 2.5vw, 28px)",
-        }}
-      >
-        {CAREER.map((c, idx) => (
-          <div
-            key={c.co}
-            style={{
-              display: "grid",
-              alignItems: "baseline",
-              gap: "6px 24px",
-              gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 200px), 1fr))",
-              padding: "18px 0",
-              borderBottom: idx === CAREER.length - 1 ? "none" : `1px solid ${C.rule}`,
-            }}
-          >
-            <div
-              style={{
-                fontFamily: F.display,
-                fontWeight: 600,
-                fontSize: 19,
-                color: C.ink,
-                letterSpacing: "-0.02em",
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 10,
-              }}
-            >
-              {c.co}
-              {c.live && (
-                <span
-                  title="Current"
-                  aria-label="Current role"
-                  style={{
-                    display: "inline-block",
-                    width: 8,
-                    height: 8,
-                    borderRadius: "50%",
-                    background: C.live,
-                    boxShadow: "0 0 0 3px rgba(29, 122, 54, 0.16)",
-                  }}
-                />
-              )}
-            </div>
-            <div style={{ color: C.inkSoft, fontSize: 16, fontFamily: F.text }}>{c.role}</div>
-            <div style={{ ...T.meta, fontFamily: F.mono, fontSize: 12 }}>{c.yr}</div>
-          </div>
-        ))}
-      </div>
-      <div style={{ marginTop: 18 }}>
-        <button
-          type="button"
-          onClick={() => onNav("resume")}
-          className="apple-text-link"
-        >
-          {"Full r\u00E9sum\u00E9 \u2192"}
-        </button>
-      </div>
-    </section>
-  );
-}
-
-const FEATURED_WORK = [
+const STUDIOS_AND_ESSAYS = [
   {
-    name: "Moment",
-    category: "Apple application",
-    what: "A calm place for the next visible move.",
-    decision: "Keep the day in view, without turning it into another dashboard to manage.",
-    href: "https://apps.apple.com/us/app/id6779027217",
-    image: momentSample,
-    width: 1600,
-    height: 900,
-    alt: "Existing Moment sample view showing weather and a follow-through board",
-    caption: "Moment \u00B7 Existing sample view",
-    background: "#090909",
-    fit: "cover",
+    title: "Vaults of Sand: Before the Ruins",
+    desc: "DVC Studios film · Documentary world exploring monumental antiquity before time reclaimed it.",
+    img: imgFilmBeforeRuins,
+    w: 1280,
+    h: 720,
+    alt: "Vaults of Sand: Before the Ruins film poster",
+    href: "https://www.youtube.com/watch?v=JzHGGhV1aV8",
   },
   {
-    name: "QuarterMaster",
-    category: "Editorial guidance",
-    what: "The room decides the kit.",
-    decision: "Start with where someone is going, then help them choose what belongs there.",
-    href: "https://quartermaster.style",
-    image: quartermasterCapture,
-    width: 2880,
-    height: 1800,
-    alt: "Existing QuarterMaster homepage capture with its field manual and work-dinner scene",
-    caption: "QuarterMaster \u00B7 Existing product capture",
-    background: "#201208",
-    fit: "contain",
+    title: "The Vatican's Impossible Dome",
+    desc: "DVC Studios film · The structural engineering and human obsession behind St. Peter's Basilica.",
+    img: imgFilmVatican,
+    w: 1280,
+    h: 720,
+    alt: "The Vatican's Impossible Dome film poster",
+    href: "https://www.youtube.com/watch?v=JD3Oso5pc4w",
+  },
+  {
+    title: "How Chinese AI Labs Got More From Less",
+    desc: "DVC Studios explainer · Technical breakdown of compute constraints and architectural leverage.",
+    img: imgFilmChineseAi,
+    w: 1280,
+    h: 720,
+    alt: "How Chinese AI Labs Got More From Less film poster",
+    href: "https://www.youtube.com/watch?v=Hgk8zwN5GrE",
+  },
+  {
+    title: "The Tell",
+    desc: "Interactive essay · Memory, cognition, and the archaeological mound built layer over layer.",
+    img: imgTheTell,
+    w: 2400,
+    h: 1350,
+    alt: "The Tell interactive visual essay artwork",
+    route: "the-tell",
+  },
+  {
+    title: "The Software Factory",
+    desc: "Playable platformer · Walk inside a live CI/CD pipeline inspecting supply-chain risk and assembly.",
+    img: imgSoftwareFactory,
+    w: 2400,
+    h: 1350,
+    alt: "The Software Factory playable essay artwork",
+    route: "software-factory",
+  },
+  {
+    title: "Emergent Life Lab (+17 more)",
+    desc: "Interactive simulation · Eight cellular automata rulesets with real-time audio synthesis and mutation.",
+    img: imgEmergentLifeLab,
+    w: 2400,
+    h: 1350,
+    alt: "Emergent Life Lab cellular automata artwork",
+    route: "emergent-life-lab",
   },
 ];
 
-function Built() {
-  const narrow = useNarrow(780);
-  return (
-    <section
-      id="shipped"
-      className="apple-shell apple-shell-surface"
-      style={{ padding: `${L.shellPad}` }}
-    >
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: narrow ? "1fr" : "1fr 1fr",
-          gap: narrow ? 16 : 48,
-          alignItems: "end",
-          marginBottom: narrow ? 28 : 40,
-        }}
-      >
-        <div>
-          <p style={T.eyebrow}>Shipped</p>
-          <h2 style={{ ...T.h2, marginTop: 12 }}>
-            The executive
-            <br />
-            who also builds.
-          </h2>
-        </div>
-        <p style={{ ...T.body, maxWidth: 460 }}>
-          Products from Dark Vector Cognition. Different problems, carried
-          through to something you can use.
-        </p>
-      </div>
-
-      <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-        {FEATURED_WORK.map((work, i) => (
-          <article
-            key={work.name}
-            className="apple-card"
-            style={{
-              background: C.tray,
-              border: `1px solid ${C.rule}`,
-              padding: 10,
-              display: "grid",
-              gridTemplateColumns: narrow ? "1fr" : i === 0 ? "5fr 7fr" : "7fr 5fr",
-              gap: narrow ? 16 : 28,
-              alignItems: "center",
-            }}
-          >
-            <figure style={{ margin: 0, minWidth: 0, order: narrow || i === 1 ? 0 : 1 }}>
-              <div
-                className="apple-control"
-                style={{
-                  height: narrow ? 240 : 360,
-                  background: work.background,
-                  overflow: "hidden",
-                  border: `1px solid ${C.rule}`,
-                }}
-              >
-                <img
-                  src={work.image}
-                  alt={work.alt}
-                  width={work.width}
-                  height={work.height}
-                  loading="lazy"
-                  decoding="async"
-                  style={{
-                    display: "block",
-                    width: "100%",
-                    height: "100%",
-                    objectFit: work.fit,
-                  }}
-                />
-              </div>
-              <figcaption style={{ ...T.meta, fontSize: 12, paddingTop: 10, paddingLeft: 6 }}>
-                {work.caption}
-              </figcaption>
-            </figure>
-            <div style={{ minWidth: 0, padding: narrow ? "8px 10px 10px" : "14px 20px", order: narrow || i === 1 ? 1 : 0 }}>
-              <span
-                className="apple-chip"
-                style={{
-                  display: "inline-block",
-                  padding: "4px 10px",
-                  background: C.surface,
-                  border: `1px solid ${C.rule}`,
-                  fontFamily: F.text,
-                  fontSize: 12,
-                  fontWeight: 600,
-                  color: C.inkMute,
-                  marginBottom: 14,
-                }}
-              >
-                {work.category}
-              </span>
-              <h3
-                style={{
-                  ...T.h3,
-                  fontSize: narrow ? 30 : 36,
-                  lineHeight: 1.08,
-                  letterSpacing: "-0.03em",
-                  overflowWrap: "anywhere",
-                }}
-              >
-                {work.name}
-              </h3>
-              <p style={{ ...T.body, fontSize: narrow ? 17 : 18, maxWidth: "42ch", marginTop: 12 }}>
-                {work.what}
-              </p>
-              <div
-                className="apple-control"
-                style={{
-                  background: C.surface,
-                  border: `1px solid ${C.rule}`,
-                  margin: "20px 0 0",
-                  padding: "14px 16px",
-                  fontSize: 15,
-                  lineHeight: 1.55,
-                  color: C.inkSoft,
-                  maxWidth: "46ch",
-                }}
-              >
-                <span style={{ ...T.eyebrow, fontSize: 11, display: "block", marginBottom: 6 }}>
-                  The product decision
-                </span>
-                {work.decision}
-              </div>
-              <a
-                href={work.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="apple-text-link"
-                style={{ marginTop: 14 }}
-              >
-                Explore {work.name} <span aria-hidden="true">{"\u2197"}</span>
-              </a>
-            </div>
-          </article>
-        ))}
-
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: narrow ? "1fr" : "1fr 1fr",
-            gap: 14,
-          }}
-        >
-          <div
-            className="apple-card"
-            style={{
-              background: C.tray,
-              border: `1px solid ${C.rule}`,
-              padding: "22px 24px",
-            }}
-          >
-            <h3 style={{ ...T.h3, fontSize: 21 }}>Witness</h3>
-            <p style={{ ...T.small, marginTop: 6, maxWidth: "48ch" }}>
-              Software that makes agent activity inspectable.
-            </p>
-            <a
-              href="https://github.com/dark-vector-cognition/witness"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="apple-text-link"
-              style={{ marginTop: 8, fontSize: 15 }}
-            >
-              View the project <span aria-hidden="true">{"\u2197"}</span>
-            </a>
-          </div>
-          <div
-            className="apple-card"
-            style={{
-              background: C.tray,
-              border: `1px solid ${C.rule}`,
-              padding: "22px 24px",
-            }}
-          >
-            <h3 style={{ ...T.h3, fontSize: 21 }}>Earlier advisory work</h3>
-            <p style={{ ...T.small, marginTop: 6, maxWidth: "48ch" }}>
-              Agent Flight Check. A previous offer, shown here as part of the
-              work rather than a current service.
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function FinalCta({ onNav }) {
-  return (
-    <section
-      className="apple-shell apple-shell-dark apple-dark-surface"
-      style={{
-        padding: `clamp(44px, 6vw, 80px) clamp(24px, 4.5vw, 56px)`,
-        textAlign: "center",
-      }}
-    >
-      <div style={{ maxWidth: 780, margin: "0 auto" }}>
-        <EyebrowChip dark>{"Austin, Texas \u00B7 Replies within 24 hours"}</EyebrowChip>
-        <h2
-          style={{
-            ...T.h2,
-            color: C.darkInk,
-            margin: "20px 0 18px",
-          }}
-        >
-          Building or rebuilding a post-sales org?
-        </h2>
-        <p
-          style={{
-            ...T.body,
-            color: C.darkInkMute,
-            maxWidth: 580,
-            margin: "0 auto 30px",
-          }}
-        >
-          Customer success, support and services for developer platforms, run by
-          someone who also ships the agents.
-        </p>
-        <div style={{ display: "flex", justifyContent: "center", gap: 12, flexWrap: "wrap" }}>
-          <button
-            type="button"
-            onClick={() => window.dispatchEvent(new CustomEvent("open-contact"))}
-            className="apple-btn-primary apple-pill"
-          >
-            Get in touch <span aria-hidden="true">{"\u2192"}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => onNav("resume")}
-            className="apple-btn-dark-secondary apple-pill"
-          >
-            Read the r&eacute;sum&eacute;
-          </button>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// Demoted, not deleted: everything outside the executive profile stays reachable
-// as compact concentric chips above the footer links.
-function FooterShell({ onNav }) {
-  const linkStyle = {
-    ...T.meta,
-    color: C.inkSoft,
-    textDecoration: "none",
-    display: "inline-flex",
-    alignItems: "center",
-    minHeight: 44,
-    padding: "0 8px",
-  };
-  return (
-    <footer
-      className="apple-shell apple-shell-surface"
-      style={{ padding: "20px clamp(20px, 3vw, 32px)" }}
-    >
-      <div
-        aria-label="Also on this site"
-        style={{
-          display: "flex",
-          flexWrap: "wrap",
-          alignItems: "center",
-          gap: "10px",
-          paddingBottom: 18,
-          borderBottom: `1px solid ${C.rule}`,
-        }}
-      >
-        <span style={{ ...T.eyebrow, marginRight: 6 }}>Also on this site</span>
-        <button
-          type="button"
-          onClick={() => onNav("explorations")}
-          className="apple-also-chip apple-chip"
-        >
-          Explorations / twenty visual essays
-        </button>
-        <button
-          type="button"
-          onClick={() => onNav("operator")}
-          className="apple-also-chip apple-chip"
-        >
-          The Operator / field notes
-        </button>
-        <a
-          href="https://enablement.alsharma.com"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="apple-also-chip apple-chip"
-        >
-          Enablement
-        </a>
-        <a
-          href="https://darkvectorcognition.ai"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="apple-also-chip apple-chip"
-        >
-          Dark Vector Cognition
-        </a>
-      </div>
-
-      <div
-        style={{
-          paddingTop: 14,
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          flexWrap: "wrap",
-          gap: "4px 20px",
-        }}
-      >
-        <div style={T.meta}>{"\u00A9 2026 Al Sharma \u00B7 Built in Austin"}</div>
-        <nav aria-label="Elsewhere" style={{ display: "flex", gap: "0 6px", flexWrap: "wrap" }}>
-          <a
-            href="https://www.linkedin.com/in/alsharma"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="apple-nav-link apple-pill"
-            style={linkStyle}
-          >
-            LinkedIn
-          </a>
-          <a
-            href="https://github.com/kunalnano"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="apple-nav-link apple-pill"
-            style={linkStyle}
-          >
-            GitHub
-          </a>
-          <a
-            href="https://darkvectorcognition.ai"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="apple-nav-link apple-pill"
-            style={linkStyle}
-          >
-            DVC
-          </a>
-          <a
-            href="https://enablement.alsharma.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="apple-nav-link apple-pill"
-            style={linkStyle}
-          >
-            Enablement
-          </a>
-          <a
-            href="mailto:hello@darkvectorcognition.ai"
-            className="apple-nav-link apple-pill"
-            style={linkStyle}
-          >
-            Email
-          </a>
-        </nav>
-      </div>
-    </footer>
-  );
+function scrollToId(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  const top = el.getBoundingClientRect().top + window.scrollY - 92;
+  window.scrollTo({ top, behavior: reduce ? "auto" : "smooth" });
 }
 
 export default function Home({ onNavigate }) {
-  const go = useCallback(
-    (id) => {
-      window.location.hash = id;
-      onNavigate(id);
-      window.scrollTo(0, 0);
-    },
-    [onNavigate]
-  );
+  const { theme, toggleTheme } = useTheme();
+  const [activeStage, setActiveStage] = useState("mergelock");
+  const [filter, setFilter] = useState("all");
+  const stageTabRefs = useRef([]);
 
-  useEffect(() => {
-    const prevBody = document.body.style.background;
-    const prevHtml = document.documentElement.style.background;
-    document.body.style.background = C.bg;
-    document.documentElement.style.background = C.bg;
-    return () => {
-      document.body.style.background = prevBody;
-      document.documentElement.style.background = prevHtml;
-    };
-  }, []);
+  const openContact = () => window.dispatchEvent(new CustomEvent("open-contact"));
+  const openCmdK = () => window.dispatchEvent(new CustomEvent("open-cmdk"));
+
+  const currentStage = STAGE_ITEMS.find((s) => s.key === activeStage) || STAGE_ITEMS[0];
+  const visibleWork =
+    filter === "all" ? SHIPPED_CATALOG : SHIPPED_CATALOG.filter((w) => w.cat === filter);
+
+  const onStageTabKeyDown = (e, idx) => {
+    let nextIdx = -1;
+    if (e.key === "ArrowRight") nextIdx = (idx + 1) % STAGE_ITEMS.length;
+    else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + STAGE_ITEMS.length) % STAGE_ITEMS.length;
+    else if (e.key === "Home") nextIdx = 0;
+    else if (e.key === "End") nextIdx = STAGE_ITEMS.length - 1;
+    if (nextIdx >= 0) {
+      e.preventDefault();
+      setActiveStage(STAGE_ITEMS[nextIdx].key);
+      stageTabRefs.current[nextIdx]?.focus();
+    }
+  };
 
   return (
-    <div
-      style={{
-        background: C.bg,
-        color: C.ink,
-        fontFamily: F.text,
-        minHeight: "100vh",
-      }}
-    >
-      <Nav onNav={go} />
-      <div
-        style={{
-          maxWidth: L.max,
-          margin: "0 auto",
-          padding: `clamp(16px, 2.4vw, 28px) ${L.gutter} clamp(36px, 5vw, 56px)`,
-          display: "flex",
-          flexDirection: "column",
-          gap: L.shellGap,
-        }}
-      >
-        <main style={{ display: "flex", flexDirection: "column", gap: L.shellGap }}>
-          <Hero onNav={go} />
-          <ProofBar />
-          <Thesis />
-          <CareerStrip onNav={go} />
-          <Built />
-          <FinalCta onNav={go} />
-        </main>
-        <FooterShell onNav={go} />
-      </div>
+    <div>
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
+      <div className="lg-optics" aria-hidden="true" />
+
+      {/* FLOATING SQUIRCLE COMMAND DOCK HEADER */}
+      <header className="cmd-dock no-print">
+        <nav aria-label="Primary" className="cmd-dock-bar sq-xl">
+          <a
+            href="/"
+            onClick={(e) => handleSpaClick(e, onNavigate, "")}
+            className="dock-id"
+          >
+            <span className="dock-name">Al Sharma</span>
+            <span className="dock-green-pill pill">Port.io AMER + DVC</span>
+          </a>
+
+          <div className="dock-seg pill" role="group" aria-label="Jump to section">
+            <a
+              href="#shipped"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollToId("shipped");
+              }}
+              className="dock-nav-btn pill"
+            >
+              Shipped (10)
+            </a>
+            <a
+              href="#career"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollToId("career");
+              }}
+              className="dock-nav-btn pill"
+            >
+              Post-Sales &amp; CV
+            </a>
+            <a
+              href="#studios"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollToId("studios");
+              }}
+              className="dock-nav-btn pill"
+            >
+              Cinema &amp; Essays (20)
+            </a>
+            <a
+              href="#worlds"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollToId("worlds");
+              }}
+              className="dock-nav-btn pill"
+            >
+              Operator &amp; Travel
+            </a>
+          </div>
+
+          <div className="dock-actions">
+            <button
+              type="button"
+              onClick={openCmdK}
+              className="dock-util-btn pill"
+              title="Open quick jump index (Cmd+K)"
+            >
+              <span className="dock-cmdk-desktop">
+                Index <span aria-hidden="true">&#8984;K</span>
+              </span>
+              <span className="dock-cmdk-mobile">Menu</span>
+            </button>
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="dock-util-btn pill"
+              title={
+                theme === "dark"
+                  ? "Switch to Alabaster Pearl Light theme"
+                  : "Switch to Smoked Obsidian Dark theme"
+              }
+            >
+              <span className="theme-label-desktop">
+                {theme === "dark" ? "Pearl Light" : "Obsidian Dark"}
+              </span>
+              <span className="theme-label-mobile">
+                {theme === "dark" ? "Light" : "Dark"}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={openContact}
+              className="apple-btn-primary pill dock-cta-compact"
+            >
+              Contact
+            </button>
+          </div>
+        </nav>
+      </header>
+
+      <main id="main-content" tabIndex={-1} className="bento-wrap" style={{ outline: "none" }}>
+        {/* FIRST VIEWPORT: EXECUTIVE IDENTITY + LIVE ARTIFACT STAGE */}
+        <section className="hero-bento" aria-label="Executive summary and interactive work preview">
+          <div className="lg-surface sq-xl hero-main">
+            <div>
+              <h1 className="hero-h1">Al Sharma</h1>
+              <div className="hero-subline">
+                <span className="dock-green-pill pill">Head of Technical Success, AMER @ Port.io</span>
+                <span>Founder, Dark Vector Cognition &middot; Austin, TX</span>
+              </div>
+              <p className="hero-lead">
+                Post-sales executive for developer platforms. Fifteen years scaling customer success,
+                technical account management, and delivery across HashiCorp, Snyk, Harness, and Port.
+                I also build and ship the AI-native software, financial data APIs, and films I want to
+                exist in the world.
+              </p>
+              <div className="hero-actions">
+                <button type="button" onClick={openContact} className="apple-btn-primary pill">
+                  <span>Get in touch</span>
+                  <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                    <path d="M3 8h10M9 4l4 4-4 4" />
+                  </svg>
+                </button>
+                <a
+                  href="#shipped"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    scrollToId("shipped");
+                  }}
+                  className="apple-btn-secondary pill"
+                >
+                  Explore 10 shipped systems
+                </a>
+                <a
+                  href="/resume"
+                  onClick={(e) => handleSpaClick(e, onNavigate, "resume")}
+                  className="apple-btn-secondary pill"
+                >
+                  Read executive CV
+                </a>
+              </div>
+            </div>
+
+            <div className="stat-strip" aria-label="Track record">
+              <div className="stat-cell">
+                <strong>$125M+</strong>
+                <span>Cumulative ARR book across dev platforms &amp; AppSec</span>
+              </div>
+              <div className="stat-cell">
+                <strong>135%+</strong>
+                <span>Net revenue retention on Snyk enterprise book</span>
+              </div>
+              <div className="stat-cell">
+                <strong>34+</strong>
+                <span>Technical CSMs, engineers &amp; leaders hired and developed</span>
+              </div>
+              <div className="stat-cell">
+                <strong>10+ Live</strong>
+                <span>Commercial apps, metered APIs, OSS tools &amp; 20 essays</span>
+              </div>
+            </div>
+          </div>
+
+          <aside className="lg-surface sq-xl stage-deck" aria-label="Featured live work stage">
+            <div className="stage-tabs sq-md" role="tablist" aria-label="Select featured surface">
+              {STAGE_ITEMS.map((item, idx) => {
+                const selected = activeStage === item.key;
+                return (
+                  <button
+                    key={item.key}
+                    id={`stage-tab-${item.key}`}
+                    ref={(el) => {
+                      stageTabRefs.current[idx] = el;
+                    }}
+                    type="button"
+                    role="tab"
+                    tabIndex={selected ? 0 : -1}
+                    aria-selected={selected}
+                    aria-controls={`stage-panel-${item.key}`}
+                    onClick={() => setActiveStage(item.key)}
+                    onKeyDown={(e) => onStageTabKeyDown(e, idx)}
+                    className="stage-tab sq-sm"
+                  >
+                    {item.tab}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div
+              role="tabpanel"
+              id={`stage-panel-${currentStage.key}`}
+              aria-labelledby={`stage-tab-${currentStage.key}`}
+              className="stage-panel"
+            >
+              {currentStage.route ? (
+                <a
+                  href={routeToHref(currentStage.route)}
+                  onClick={(e) => handleSpaClick(e, onNavigate, currentStage.route)}
+                  className="stage-screen sq-lg stage-screen-link"
+                  aria-label={`${currentStage.ctaLabel}: ${currentStage.title}`}
+                >
+                  <img
+                    src={currentStage.img}
+                    alt={currentStage.alt}
+                    width="1440"
+                    height="900"
+                    decoding="async"
+                  />
+                </a>
+              ) : (
+                <a
+                  href={currentStage.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="stage-screen sq-lg stage-screen-link"
+                  aria-label={`${currentStage.ctaLabel}: ${currentStage.title}`}
+                >
+                  <img
+                    src={currentStage.img}
+                    alt={currentStage.alt}
+                    width="1440"
+                    height="900"
+                    decoding="async"
+                  />
+                </a>
+              )}
+
+              <div className="stage-caption sq-md">
+                <div>
+                  <strong>{currentStage.title}</strong>
+                  <p>{currentStage.desc}</p>
+                </div>
+                {currentStage.route ? (
+                  <a
+                    href={routeToHref(currentStage.route)}
+                    onClick={(e) => handleSpaClick(e, onNavigate, currentStage.route)}
+                    className="apple-text-link"
+                    style={{ whiteSpace: "nowrap" }}
+                  >
+                    <span>{currentStage.ctaLabel}</span>
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                      <path d="M3 8h10M9 4l4 4-4 4" />
+                    </svg>
+                  </a>
+                ) : (
+                  <a
+                    href={currentStage.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="apple-text-link"
+                    style={{ whiteSpace: "nowrap" }}
+                  >
+                    <span>{currentStage.ctaLabel}</span>
+                    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                      <path d="M5 11L11 5M6 5h5v5" />
+                    </svg>
+                  </a>
+                )}
+              </div>
+            </div>
+          </aside>
+        </section>
+
+        {/* COMPLETE SHIPPED ECOSYSTEM */}
+        <section id="shipped" className="lg-surface sq-xl section-shell" aria-labelledby="shipped-h2">
+          <div className="sec-head">
+            <div>
+              <h2 id="shipped-h2" className="sec-h2">
+                The executive who ships the software
+              </h2>
+              <p className="sec-sub">
+                Live commercial software, metered APIs, native Apple apps, and open-source agent
+                infrastructure built under Dark Vector Cognition.
+              </p>
+            </div>
+            <div className="filter-bar" role="group" aria-label="Filter shipped work">
+              {[
+                { id: "all", label: "All (10)" },
+                { id: "infra", label: "APIs & Verification" },
+                { id: "consumer", label: "Apps & Editorial" },
+                { id: "oss", label: "Open Source" },
+              ].map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  aria-pressed={filter === f.id}
+                  onClick={() => setFilter(f.id)}
+                  className="filter-chip pill"
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="shipped-grid">
+            {visibleWork.map((w) => {
+              const thumbSrc = SHIPPED_IMAGES[w.id];
+              return (
+                <a
+                  key={w.id}
+                  href={w.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`work-tile sq-lg${w.span6 ? " span-6" : ""}`}
+                >
+                  {thumbSrc && (
+                    <div className="work-thumb sq-md">
+                      <img
+                        src={thumbSrc}
+                        alt={w.alt}
+                        width="1280"
+                        height="720"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </div>
+                  )}
+                  <div className="work-body">
+                    <div className="work-title-row">
+                      <h3>{w.name}</h3>
+                      <span className="work-tag">{w.tag}</span>
+                    </div>
+                    <p>{w.desc}</p>
+                  </div>
+                </a>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* POST-SALES SCALE + OPERATING THESIS */}
+        <section id="career" className="exec-split" aria-label="Executive career and operating thesis">
+          <div className="lg-surface sq-xl section-shell">
+            <div className="sec-head">
+              <div>
+                <h2 className="sec-h2">Fifteen years of enterprise scale</h2>
+                <p className="sec-sub">
+                  Three post-sales organizations built or rebuilt, 34+ hires across technical CS and
+                  engineering, and $125M+ cumulative ARR.
+                </p>
+              </div>
+            </div>
+            <div className="ledger-list">
+              {CAREER.map((c) => (
+                <div key={c.co} className="ledger-row">
+                  <span className="ledger-co">
+                    {c.co}
+                    {c.live && (
+                      <span
+                        className="live-dot"
+                        role="img"
+                        title="Current role"
+                        aria-label="Current role"
+                      />
+                    )}
+                  </span>
+                  <span className="ledger-role">{c.role}</span>
+                  <span className="ledger-yr">{c.yr}</span>
+                </div>
+              ))}
+            </div>
+            <div style={{ marginTop: 18 }}>
+              <a
+                href="/resume"
+                onClick={(e) => handleSpaClick(e, onNavigate, "resume")}
+                className="apple-text-link"
+              >
+                <span>Read full curriculum vit&aelig;</span>
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                  <path d="M3 8h10M9 4l4 4-4 4" />
+                </svg>
+              </a>
+            </div>
+          </div>
+
+          <div className="lg-surface sq-xl section-shell">
+            <div className="sec-head">
+              <div>
+                <h2 className="sec-h2">When the customer is an agent</h2>
+                <p className="sec-sub">
+                  Three operating rules for AI-native developer platforms and customer engineering.
+                </p>
+              </div>
+            </div>
+            <div className="thesis-stack">
+              {THESES.map((th) => (
+                <article key={th.t} className="thesis-item sq-lg">
+                  <h3>{th.t}</h3>
+                  <p>{th.b}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* DVC STUDIOS CINEMA + 20 INTERACTIVE VISUAL ESSAYS */}
+        <section id="studios" className="lg-surface sq-xl section-shell" aria-labelledby="studios-h2">
+          <div className="sec-head">
+            <div>
+              <h2 id="studios-h2" className="sec-h2">
+                Films and twenty interactive essays
+              </h2>
+              <p className="sec-sub">
+                Original cinema from DVC Studios (12,000+ YouTube subscribers) alongside twenty
+                playable browser essays on cognition, software complexity, and cosmology.
+              </p>
+            </div>
+            <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+              <a
+                href="/explorations"
+                onClick={(e) => handleSpaClick(e, onNavigate, "explorations")}
+                className="apple-btn-primary pill"
+              >
+                Browse all 20 essays
+              </a>
+              <a
+                href="https://www.youtube.com/@darkvectorcognition"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="apple-btn-secondary pill"
+              >
+                DVC Studios on YouTube &#8599;
+              </a>
+            </div>
+          </div>
+
+          <div className="essays-grid">
+            {STUDIOS_AND_ESSAYS.map((item) =>
+              item.route ? (
+                <a
+                  key={item.title}
+                  href={routeToHref(item.route)}
+                  onClick={(e) => handleSpaClick(e, onNavigate, item.route)}
+                  className="essay-card-tile sq-lg"
+                >
+                  <img
+                    className="sq-md"
+                    src={item.img}
+                    alt={item.alt}
+                    width={item.w}
+                    height={item.h}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <div className="essay-meta">
+                    <h3>{item.title}</h3>
+                    <p>{item.desc}</p>
+                  </div>
+                </a>
+              ) : (
+                <a
+                  key={item.title}
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="essay-card-tile sq-lg"
+                >
+                  <img
+                    className="sq-md"
+                    src={item.img}
+                    alt={item.alt}
+                    width={item.w}
+                    height={item.h}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <div className="essay-meta">
+                    <h3>{item.title}</h3>
+                    <p>{item.desc}</p>
+                  </div>
+                </a>
+              )
+            )}
+          </div>
+        </section>
+
+        {/* OPERATOR 3D GALAXY + ALPINE TRAVEL DISPATCHES */}
+        <section id="worlds" className="worlds-row" aria-label="The Operator galaxy and alpine travel dispatches">
+          <a
+            href="/operator"
+            onClick={(e) => handleSpaClick(e, onNavigate, "operator")}
+            className="world-plate sq-xl"
+          >
+            <img
+              src={imgOperatorCard}
+              alt="M101 Pinwheel Galaxy inside The Operator"
+              width="1200"
+              height="675"
+              loading="lazy"
+              decoding="async"
+            />
+            <div className="world-scrim" aria-hidden="true" />
+            <div className="world-copy">
+              <h3>The Operator &middot; 3D Pinwheel Galaxy</h3>
+              <p>
+                Every system has a center. Pull back far enough and what survives the distance is the
+                work. Enter the full-screen WebGL experience.
+              </p>
+            </div>
+          </a>
+
+          <a
+            href="/travel"
+            onClick={(e) => handleSpaClick(e, onNavigate, "travel")}
+            className="world-plate sq-xl"
+          >
+            <img
+              src={imgValDiFunes}
+              alt="Santa Maddalena and the Odle Peaks in Val di Funes, Italy"
+              width="1200"
+              height="800"
+              loading="lazy"
+              decoding="async"
+            />
+            <div className="world-scrim" aria-hidden="true" />
+            <div className="world-copy">
+              <h3>Field Notes &middot; Dolomites, Alps &amp; Patagonia</h3>
+              <p>
+                High-altitude routes, exact GPS coordinates, and photography from South Tyrol,
+                Jungfrau, Torres del Paine, and Alta.
+              </p>
+            </div>
+          </a>
+        </section>
+
+        {/* FINAL CTA + FOOTER DOCK */}
+        <footer className="lg-surface sq-xl footer-bar">
+          <div>&copy; 2026 Al Sharma &middot; Built in Austin, Texas &middot; Replies within 24 hours</div>
+          <nav aria-label="Elsewhere" className="footer-links">
+            <a
+              href="/resume"
+              onClick={(e) => handleSpaClick(e, onNavigate, "resume")}
+              className="dock-nav-btn pill"
+            >
+              R&eacute;sum&eacute;
+            </a>
+            <a
+              href="/explorations"
+              onClick={(e) => handleSpaClick(e, onNavigate, "explorations")}
+              className="dock-nav-btn pill"
+            >
+              Explorations (20)
+            </a>
+            <a
+              href="https://www.linkedin.com/in/alsharma"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="dock-nav-btn pill"
+            >
+              LinkedIn
+            </a>
+            <a
+              href="https://github.com/kunalnano"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="dock-nav-btn pill"
+            >
+              GitHub
+            </a>
+            <a
+              href="https://darkvectorcognition.ai"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="dock-nav-btn pill"
+            >
+              Dark Vector Cognition
+            </a>
+            <a
+              href="https://enablement.alsharma.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="dock-nav-btn pill"
+            >
+              Enablement
+            </a>
+            <a href="mailto:hello@darkvectorcognition.ai" className="dock-nav-btn pill">
+              Email
+            </a>
+          </nav>
+        </footer>
+      </main>
     </div>
   );
 }

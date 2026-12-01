@@ -42,6 +42,7 @@ function walkFiles(dirRel, skipDirs = new Set()) {
 // 1. Static build outputs
 const requiredDistFiles = [
   'dist/index.html',
+  'dist/theme-init.js',
   'dist/resume/index.html',
   'dist/travel/index.html',
   'dist/explorations/index.html',
@@ -119,6 +120,8 @@ const textExt = /\.(js|jsx|mjs|html|css|md)$/i
 const filesToCheck = [
   'index.html',
   'README.md',
+  'PRODUCT.md',
+  'DESIGN.md',
   'DESIGN_BRIEF.md',
   ...walkFiles('src'),
   ...walkFiles('public', new Set(['vendor', 'fonts'])),
