@@ -1,6 +1,7 @@
 const COOLDOWN_KEY = 'alsharma_contact_last_sent_at'
 const COOLDOWN_MS = 60 * 1000
-const FAVICON_INTERVAL_MS = 250 // 4 fps cap
+const FAVICON_INTERVAL_MS = 320
+const FAVICON_FRAME_COUNT = 8
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), input:not([disabled]):not([tabindex="-1"]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
@@ -22,17 +23,12 @@ function initFavicon() {
   const ctx = canvas.getContext('2d')
   if (!ctx) return
 
-  let t = 0
-  let timerId = null
-
-  function draw() {
-    if (document.hidden || reducedMotion.matches) {
-      stop()
-      return
-    }
-    t += 0.35
+  // Pre-render 8 discrete frames once so runtime ticks never allocate or encode PNGs.
+  const frames = []
+  for (let i = 0; i < FAVICON_FRAME_COUNT; i++) {
+    const angle = (i / FAVICON_FRAME_COUNT) * Math.PI * 2
+    const pulse = Math.sin(angle) * 0.3 + 0.7
     ctx.clearRect(0, 0, S, S)
-    const pulse = Math.sin(t) * 0.3 + 0.7
 
     ctx.beginPath()
     ctx.arc(H, H, 12, 0, Math.PI * 2)
@@ -54,13 +50,25 @@ function initFavicon() {
     ctx.fillStyle = ng
     ctx.fill()
 
-    link.href = canvas.toDataURL('image/png')
+    frames.push(canvas.toDataURL('image/png'))
+  }
+
+  let frameIdx = 0
+  let timerId = null
+
+  function tick() {
+    if (document.hidden || reducedMotion.matches) {
+      stop()
+      return
+    }
+    link.href = frames[frameIdx]
+    frameIdx = (frameIdx + 1) % frames.length
   }
 
   function start() {
     if (timerId !== null || document.hidden || reducedMotion.matches) return
-    draw()
-    timerId = window.setInterval(draw, FAVICON_INTERVAL_MS)
+    tick()
+    timerId = window.setInterval(tick, FAVICON_INTERVAL_MS)
   }
 
   function stop() {
@@ -106,12 +114,22 @@ function initContactPanel() {
   const panel = document.getElementById('contact-panel')
   const backdrop = document.getElementById('contact-backdrop')
   const closeBtn = document.getElementById('contact-close')
-  const submitBtn = document.getElementById('cf-submit')
+  const formEl = document.getElementById('contact-form')
+  const confirmEl = document.getElementById('contact-confirm')
+  const doneBtn = document.getElementById('contact-done-btn')
+  const anotherBtn = document.getElementById('contact-another-btn')
   const bodyEl = document.getElementById('contact-body')
-  if (!panel || !backdrop || !bodyEl) return
+  if (!panel || !backdrop || !bodyEl || !formEl) return
 
   let contactReturnFocus = null
   let openFocusTimer = null
+
+  function clearInvalidMarkers() {
+    for (const id of ['cf-name', 'cf-email', 'cf-msg']) {
+      const el = document.getElementById(id)
+      if (el) el.removeAttribute('aria-invalid')
+    }
+  }
 
   function toggleContact(open) {
     if (openFocusTimer !== null) {
@@ -125,11 +143,12 @@ function initContactPanel() {
       panel.classList.add('is-open')
       backdrop.classList.add('is-open')
       const nameInput = document.getElementById('cf-name')
-      const fallbackFocus = nameInput || closeBtn
-      if (fallbackFocus) {
+      const targetFocus =
+        confirmEl && !confirmEl.hidden ? doneBtn || closeBtn : nameInput || closeBtn
+      if (targetFocus) {
         openFocusTimer = window.setTimeout(() => {
           openFocusTimer = null
-          if (!panel.inert) fallbackFocus.focus()
+          if (!panel.inert) targetFocus.focus()
         }, 60)
       }
     } else {
@@ -143,13 +162,17 @@ function initContactPanel() {
     }
   }
 
-  function contactFail(msg) {
+  function contactFail(msg, invalidEl) {
     const btn = document.getElementById('cf-submit')
     const err = document.getElementById('cf-error')
     if (btn) {
       btn.textContent = 'Send message'
       btn.style.opacity = '1'
       btn.disabled = false
+    }
+    if (invalidEl) {
+      invalidEl.setAttribute('aria-invalid', 'true')
+      invalidEl.focus()
     }
     if (err) {
       err.textContent = msg
@@ -158,41 +181,31 @@ function initContactPanel() {
   }
 
   function renderConfirmation() {
-    bodyEl.replaceChildren()
+    const btn = document.getElementById('cf-submit')
+    const err = document.getElementById('cf-error')
+    clearInvalidMarkers()
+    if (err) err.style.display = 'none'
+    if (btn) {
+      btn.textContent = 'Send message'
+      btn.style.opacity = '1'
+      btn.disabled = false
+    }
+    formEl.reset()
+    formEl.hidden = true
+    if (confirmEl) {
+      confirmEl.hidden = false
+      if (doneBtn) doneBtn.focus()
+    }
+  }
 
-    const wrap = document.createElement('div')
-    wrap.style.paddingTop = '32px'
-
-    const heading = document.createElement('p')
-    heading.style.fontFamily =
-      '-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "IBM Plex Sans", sans-serif'
-    heading.style.fontWeight = '600'
-    heading.style.fontSize = '28px'
-    heading.style.letterSpacing = '-0.03em'
-    heading.style.color = '#1d1d1f'
-    heading.style.margin = '0 0 12px'
-    heading.textContent = 'Message received.'
-
-    const copy = document.createElement('p')
-    copy.style.fontFamily =
-      '-apple-system, BlinkMacSystemFont, "SF Pro Text", "IBM Plex Sans", sans-serif'
-    copy.style.fontSize = '17px'
-    copy.style.lineHeight = '1.55'
-    copy.style.color = '#515154'
-    copy.style.margin = '0 0 28px'
-    copy.textContent = 'I will reply within 24 hours.'
-
-    const doneBtn = document.createElement('button')
-    doneBtn.type = 'button'
-    doneBtn.className = 'apple-btn-secondary apple-pill'
-    doneBtn.textContent = 'Close'
-    doneBtn.addEventListener('click', () => toggleContact(false))
-
-    wrap.appendChild(heading)
-    wrap.appendChild(copy)
-    wrap.appendChild(doneBtn)
-    bodyEl.appendChild(wrap)
-    doneBtn.focus()
+  function resetToForm() {
+    if (confirmEl) confirmEl.hidden = true
+    formEl.hidden = false
+    clearInvalidMarkers()
+    const err = document.getElementById('cf-error')
+    if (err) err.style.display = 'none'
+    const nameEl = document.getElementById('cf-name')
+    if (nameEl) nameEl.focus()
   }
 
   function submitContact() {
@@ -204,6 +217,7 @@ function initContactPanel() {
     const err = document.getElementById('cf-error')
     if (!nameEl || !emailEl || !msgEl || !btn || !err) return
 
+    clearInvalidMarkers()
     err.style.display = 'none'
 
     // Honeypot check: drop automated submissions without spending Formspree quota.
@@ -225,16 +239,25 @@ function initContactPanel() {
     const e = emailEl.value.trim()
     const m = msgEl.value.trim()
 
-    if (!n || !e || !m) {
-      contactFail('Name, email and a message are all needed.')
+    if (!n) {
+      contactFail('Please enter your name.', nameEl)
       return
     }
-    if (n.length > 100 || e.length > 254 || m.length > 5000) {
-      contactFail('One or more fields exceed the maximum length.')
+    if (!e) {
+      contactFail('Please enter your email address.', emailEl)
       return
     }
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) {
-      contactFail('That email address does not look right.')
+      contactFail('That email address does not look right.', emailEl)
+      return
+    }
+    if (!m) {
+      contactFail('Please enter a message.', msgEl)
+      return
+    }
+    if (n.length > 100 || e.length > 254 || m.length > 5000) {
+      const longEl = n.length > 100 ? nameEl : e.length > 254 ? emailEl : msgEl
+      contactFail('One or more fields exceed the maximum length.', longEl)
       return
     }
 
@@ -265,9 +288,24 @@ function initContactPanel() {
       })
   }
 
+  for (const id of ['cf-name', 'cf-email', 'cf-msg']) {
+    const el = document.getElementById(id)
+    if (el) {
+      el.addEventListener('input', () => {
+        el.removeAttribute('aria-invalid')
+      })
+    }
+  }
+
   backdrop.addEventListener('click', () => toggleContact(false))
   if (closeBtn) closeBtn.addEventListener('click', () => toggleContact(false))
-  if (submitBtn) submitBtn.addEventListener('click', submitContact)
+  if (doneBtn) doneBtn.addEventListener('click', () => toggleContact(false))
+  if (anotherBtn) anotherBtn.addEventListener('click', resetToForm)
+  formEl.addEventListener('submit', (ev) => {
+    ev.preventDefault()
+    submitContact()
+  })
+
   document.addEventListener('keydown', (ev) => {
     if (panel.inert) return
     if (ev.key === 'Escape') {
@@ -276,7 +314,7 @@ function initContactPanel() {
     }
     if (ev.key === 'Tab') {
       const focusables = Array.from(panel.querySelectorAll(FOCUSABLE_SELECTOR)).filter(
-        (el) => el.offsetParent !== null
+        (el) => el.offsetParent !== null && !el.closest('[hidden]')
       )
       if (focusables.length === 0) {
         ev.preventDefault()

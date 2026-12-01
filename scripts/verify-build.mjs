@@ -2,6 +2,17 @@ import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import process from 'node:process'
+import {
+  ALL_JUMP_ITEMS,
+  EXPLORATIONS_CATALOG,
+  HOME_SECTION_HASHES,
+  SHIPPED_CATALOG,
+  filterJumpItems,
+  handleSkipLinkClick,
+  handleSpaClick,
+  resolveRouteFromLocation,
+  routeToHref,
+} from '../src/catalog.js'
 
 const ROOT = process.cwd()
 const EM_DASH = String.fromCodePoint(0x2014)
@@ -42,6 +53,7 @@ function walkFiles(dirRel, skipDirs = new Set()) {
 // 1. Static build outputs
 const requiredDistFiles = [
   'dist/index.html',
+  'dist/theme-init.js',
   'dist/resume/index.html',
   'dist/travel/index.html',
   'dist/explorations/index.html',
@@ -79,6 +91,125 @@ assert(wranglerText.includes('"404-page"'), 'wrangler.jsonc must configure 404-p
 const pkgText = readText('package.json')
 assert(!pkgText.includes('--commit-dirty'), 'package.json must not use --commit-dirty')
 assert(!pkgText.includes('@cloudflare/vite-plugin'), 'package.json must not depend on @cloudflare/vite-plugin')
+
+const lockObj = JSON.parse(readText('package-lock.json') || '{}')
+const crossSpawnEntries = Object.entries(lockObj?.packages || {}).filter(([k]) =>
+  k.endsWith('node_modules/cross-spawn')
+)
+assert(crossSpawnEntries.length > 0, 'Expected cross-spawn entry in package-lock.json')
+for (const [pkgPath, meta] of crossSpawnEntries) {
+  const ver = meta?.version || ''
+  assert(
+    ver.startsWith('7.') && Number(ver.split('.')[1] || 0) >= 1,
+    `Expected ${pkgPath} >=7.1.0 <8 in package-lock.json, got ${ver}`
+  )
+}
+
+const cmdkSrc = readText('src/components/CommandPalette.jsx')
+assert(cmdkSrc.includes('filterJumpItems'), 'CommandPalette must use filterJumpItems for accent-insensitive search')
+assert(cmdkSrc.includes('stopPropagation()'), 'CommandPalette must isolate key events from background simulations')
+
+const pageFrameSrc = readText('src/components/PageFrame.jsx')
+const homeSrc = readText('src/components/Home.jsx')
+assert(pageFrameSrc.includes('handleSkipLinkClick'), 'PageFrame skip link must preserve hash routes')
+assert(homeSrc.includes('handleSkipLinkClick'), 'Home skip link must preserve hash routes')
+
+// Behavioral unit tests on routing, host-aware URLs, skip-link hash preservation, and search folding
+assert(ALL_JUMP_ITEMS.length === 39, `Expected 39 jump items in catalog, got ${ALL_JUMP_ITEMS.length}`)
+assert(SHIPPED_CATALOG.length === 10, `Expected 10 shipped systems, got ${SHIPPED_CATALOG.length}`)
+assert(EXPLORATIONS_CATALOG.length === 20, `Expected 20 explorations, got ${EXPLORATIONS_CATALOG.length}`)
+
+// Main host vs travel host route resolution & URL generation
+assert(routeToHref('home', 'alsharma.com') === '/', 'Main host home href must be /')
+assert(routeToHref('home', 'travel.alsharma.com') === '/#home', 'Travel host home href must be /#home')
+assert(routeToHref('resume', 'alsharma.com') === '/resume', 'Main host resume href must be /resume')
+assert(routeToHref('resume', 'travel.alsharma.com') === '/#resume', 'Travel host resume href must be /#resume')
+assert(
+  resolveRouteFromLocation({ pathname: '/', hash: '', hostname: 'travel.alsharma.com' }) === 'travel',
+  'Root path on travel.alsharma.com must resolve to travel'
+)
+assert(
+  resolveRouteFromLocation({ pathname: '/', hash: '#home', hostname: 'travel.alsharma.com' }) === 'home',
+  '/#home on travel.alsharma.com must resolve to home'
+)
+for (const sec of HOME_SECTION_HASHES) {
+  assert(
+    resolveRouteFromLocation({ pathname: '/', hash: `#${sec}`, hostname: 'travel.alsharma.com' }) === 'home',
+    `/#${sec} on travel.alsharma.com must resolve to home`
+  )
+  assert(
+    resolveRouteFromLocation({ pathname: '/', hash: `#${sec}`, hostname: 'alsharma.com' }) === 'home',
+    `/#${sec} on alsharma.com must resolve to home`
+  )
+}
+assert(
+  resolveRouteFromLocation({ pathname: '/', hash: '#the-tell', hostname: 'alsharma.com' }) === 'the-tell',
+  '/#the-tell must resolve to the-tell'
+)
+
+// Accent-insensitive search behavior
+const resumeHits = filterJumpItems('resume')
+assert(
+  resumeHits.some((it) => it.route === 'resume'),
+  'filterJumpItems("resume") must match accented Résumé entry'
+)
+const boltzmannHits = filterJumpItems('boltzmann')
+assert(
+  boltzmannHits.some((it) => it.route === 'boltzmann-brain'),
+  'filterJumpItems("boltzmann") must match Boltzmann Brain essay'
+)
+
+// Behavioral test of handleSpaClick & handleSkipLinkClick modifier/focus guards
+{
+  let navigatedTo = null
+  let prevented = false
+  handleSpaClick(
+    { button: 0, metaKey: true, ctrlKey: false, shiftKey: false, altKey: false, defaultPrevented: false, preventDefault() { prevented = true } },
+    (r) => { navigatedTo = r },
+    'resume'
+  )
+  assert(!prevented && navigatedTo === null, 'handleSpaClick must leave Cmd+Click to the browser')
+
+  handleSpaClick(
+    { button: 0, metaKey: false, ctrlKey: false, shiftKey: false, altKey: false, defaultPrevented: false, preventDefault() { prevented = true } },
+    (r) => { navigatedTo = r },
+    'resume'
+  )
+  assert(prevented && navigatedTo === 'resume', 'handleSpaClick must intercept unmodified primary clicks')
+
+  let focusedOpts = null
+  let scrolledOpts = null
+  let skipPrevented = false
+  const prevDoc = globalThis.document
+  const prevWin = globalThis.window
+  globalThis.document = {
+    getElementById: (id) =>
+      id === 'page-content'
+        ? {
+            focus: (opts) => { focusedOpts = opts },
+            getBoundingClientRect: () => ({ top: 140 }),
+          }
+        : null,
+  }
+  globalThis.window = {
+    scrollY: 10,
+    matchMedia: () => ({ matches: true }),
+    scrollTo: (opts) => { scrolledOpts = opts },
+  }
+  try {
+    handleSkipLinkClick(
+      { button: 0, metaKey: false, ctrlKey: false, shiftKey: false, altKey: false, defaultPrevented: false, preventDefault() { skipPrevented = true } },
+      'page-content'
+    )
+  } finally {
+    globalThis.document = prevDoc
+    globalThis.window = prevWin
+  }
+  assert(
+    skipPrevented && focusedOpts?.preventScroll === true && scrolledOpts?.behavior === 'auto',
+    'handleSkipLinkClick must prevent fragment change, focus target, and honor reduced motion'
+  )
+}
 
 // 3. Headers, CSP, and robots.txt checks
 const headersText = readText('dist/_headers')
@@ -119,6 +250,8 @@ const textExt = /\.(js|jsx|mjs|html|css|md)$/i
 const filesToCheck = [
   'index.html',
   'README.md',
+  'PRODUCT.md',
+  'DESIGN.md',
   'DESIGN_BRIEF.md',
   ...walkFiles('src'),
   ...walkFiles('public', new Set(['vendor', 'fonts'])),

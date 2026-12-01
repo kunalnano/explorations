@@ -1,50 +1,59 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='8' fill='%23c9a84c'/><circle cx='16' cy='16' r='12' fill='none' stroke='%23c9a84c' stroke-width='1' opacity='0.4'/></svg>" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Al Sharma: post-sales executive for developer platforms. 15 years across HashiCorp, Snyk, Harness and Port: $125M cumulative ARR book, 135%+ NRR, teams built from scratch. Founder of Dark Vector Cognition." />
-    <meta property="og:title" content="Al Sharma - Post-Sales Executive for Developer Platforms" />
-    <meta property="og:description" content="Customer success, support and services leadership through HashiCorp, Snyk, Harness and Port. Builds and ships the agents he asks customers to adopt." />
+    <meta name="theme-color" content="#07080a" />
+    <script src="/theme-init.js"></script>
+    <meta name="description" content="Al Sharma: post-sales executive for developer platforms and founder of Dark Vector Cognition. 15+ years across HashiCorp, Snyk, Harness, and Port: $125M+ cumulative ARR book, 135%+ NRR, 34+ hires, and 10+ shipped software products." />
+    <meta property="og:title" content="Al Sharma | Post-Sales Executive & Software Builder" />
+    <meta property="og:description" content="Head of Technical Success, Americas at Port.io and founder of Dark Vector Cognition. Customer success scale paired with 10+ shipped products, films, and 20 interactive essays." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://alsharma.com" />
-    <title>Al Sharma - Post-Sales Executive for Developer Platforms</title>
+    <title>Al Sharma | Post-Sales Executive &amp; Software Builder</title>
     <link rel="canonical" href="https://alsharma.com/" />
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Al Sharma","alternateName":"Kunal Sharma","url":"https://alsharma.com/","jobTitle":"Head of Technical Success, Americas","worksFor":{"@type":"Organization","name":"Port.io"},"address":{"@type":"PostalAddress","addressLocality":"Austin","addressRegion":"TX","addressCountry":"US"},"alumniOf":[{"@type":"Organization","name":"Harness"},{"@type":"Organization","name":"Snyk"},{"@type":"Organization","name":"HashiCorp"},{"@type":"Organization","name":"Western Digital"}],"knowsAbout":["Customer Success","Post-sales leadership","Platform engineering","Application security","AI agents","Model Context Protocol"],"sameAs":["https://www.linkedin.com/in/alsharma","https://github.com/kunalnano","https://darkvectorcognition.ai/"]}</script>
-    <link rel="preload" href="/fonts/ibm-plex-sans-500.ttf" as="font" type="font/ttf" crossorigin />
   </head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
-    <!-- CONTACT PANEL: opened by the "Get in touch" CTAs via the open-contact event -->
+    <!-- CONTACT PANEL: opened by the "Get in touch" / "Contact" CTAs via the open-contact event -->
     <div id="contact-backdrop" class="contact-backdrop"></div>
     <div id="contact-panel" class="contact-panel apple-shell" role="dialog" aria-modal="true" aria-labelledby="contact-title" inert>
       <div class="contact-header">
         <div>
-          <p class="contact-eyebrow">Replies within 24 hours</p>
-          <p id="contact-title" class="contact-title">Get in touch.</p>
+          <p id="contact-title" class="contact-title">Get in touch</p>
+          <p class="contact-sub">Austin, Texas &middot; Replies within 24 hours</p>
         </div>
         <button id="contact-close" class="contact-close" type="button" aria-label="Close contact form">&times;</button>
       </div>
       <div id="contact-body" class="contact-body">
-        <div class="contact-form">
+        <form id="contact-form" class="contact-form" novalidate>
           <input id="cf-gotcha" class="contact-gotcha" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" />
           <div>
             <label for="cf-name" class="contact-label">Name</label>
-            <input id="cf-name" class="contact-input apple-control" name="name" maxlength="100" autocomplete="name" />
+            <input id="cf-name" class="contact-input apple-control" name="name" maxlength="100" autocomplete="name" required aria-required="true" />
           </div>
           <div>
             <label for="cf-email" class="contact-label">Email</label>
-            <input id="cf-email" class="contact-input apple-control" name="email" type="email" maxlength="254" autocomplete="email" />
+            <input id="cf-email" class="contact-input apple-control" name="email" type="email" maxlength="254" autocomplete="email" required aria-required="true" />
           </div>
           <div>
             <label for="cf-msg" class="contact-label">Message</label>
-            <textarea id="cf-msg" class="contact-input contact-textarea apple-control" name="message" maxlength="5000" rows="6"></textarea>
+            <textarea id="cf-msg" class="contact-input contact-textarea apple-control" name="message" maxlength="5000" rows="6" required aria-required="true"></textarea>
           </div>
           <p id="cf-error" class="contact-error" role="alert"></p>
-          <button id="cf-submit" class="contact-submit apple-btn-primary apple-pill" type="button">Send message</button>
+          <button id="cf-submit" class="contact-submit apple-btn-primary apple-pill" type="submit">Send message</button>
           <p class="contact-alt">Or email <a href="mailto:hello@darkvectorcognition.ai" class="contact-mailto">hello@darkvectorcognition.ai</a></p>
+        </form>
+        <div id="contact-confirm" class="contact-confirm" hidden>
+          <p class="contact-confirm-title">Message received</p>
+          <p class="contact-confirm-copy">I will reply within 24 hours.</p>
+          <div class="contact-confirm-actions">
+            <button id="contact-done-btn" type="button" class="apple-btn-primary apple-pill">Close</button>
+            <button id="contact-another-btn" type="button" class="apple-btn-secondary apple-pill">Send another message</button>
+          </div>
         </div>
       </div>
     </div>

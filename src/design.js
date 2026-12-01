@@ -1,40 +1,40 @@
-// Shared design tokens: Apple 66% Concentric Shells & HIG direction.
-// Light canvas (#f5f5f7) with floating #ffffff hardware shells, dark Pro stages
-// (#1d1d1f / #000000), Apple SF Pro typography with self-hosted fallbacks,
-// and continuous 66% concentric squircles.
+// Shared design tokens: Smoked Obsidian & Alabaster Pearl Liquid Glass + 66% Concentric Squircles.
+// Preserves all C, F, L, R, SHADOW, T, pill, textLink, and wordmark exports consumed by visual essays
+// while binding dynamic surface colors to CSS custom properties for seamless Dark/Light switching.
 
 export const C = {
-  bg: "#f5f5f7",
-  surface: "#ffffff",
-  bgSoft: "#f5f5f7",
-  tray: "#f5f5f7",
-  trayHover: "#ebebf0",
-  bgFooter: "#f5f5f7",
-  bgInk: "#1d1d1f",
-  bgDarkCanvas: "#000000",
-  bgDarkTray: "#161617",
-  ink: "#1d1d1f",
-  inkSoft: "#515154",
-  inkMute: "#6e6e73",
-  darkInk: "#f5f5f7",
-  darkInkMute: "#a1a1a6",
-  rule: "rgba(0, 0, 0, 0.08)",
-  ruleStrong: "#d2d2d7",
-  controlBorder: "#86868b",
-  controlBorderHover: "#6e6e73",
+  bg: "var(--bg)",
+  surface: "var(--lg-shell)",
+  bgSoft: "var(--tray)",
+  tray: "var(--tray)",
+  trayHover: "var(--tray-hover)",
+  bgFooter: "var(--lg-shell)",
+  bgInk: "#12141a",
+  bgDarkCanvas: "#07080a",
+  bgDarkTray: "#101218",
+  ink: "var(--ink)",
+  inkSoft: "var(--ink-soft)",
+  inkMute: "var(--muted)",
+  darkInk: "#f3f4f6",
+  darkInkMute: "#a3a9b6",
+  rule: "var(--line)",
+  line: "var(--line)",
+  ruleStrong: "var(--edge)",
+  controlBorder: "var(--control-edge)",
+  controlBorderHover: "var(--ink)",
   darkRule: "rgba(255, 255, 255, 0.12)",
-  darkControlBorder: "rgba(255, 255, 255, 0.42)",
+  darkControlBorder: "rgba(255, 255, 255, 0.32)",
   blue: "#0071e3",
   blueHover: "#0077ed",
-  darkBlue: "#2997ff",
-  link: "#0066cc",
-  tint: "rgba(0, 113, 227, 0.10)",
-  tintSolid: "#e8f2fc",
+  darkBlue: "#6cb8ff",
+  link: "var(--link)",
+  tint: "rgba(41, 151, 255, 0.12)",
+  tintSolid: "#142238",
   accent: "#c9a84c", // amber accent preserved for dark visual essays
-  live: "#1d7a36",
-  darkLive: "#30d158",
-  red: "#c92a2a",
-  amber: "#9a4a00",
+  live: "var(--green)",
+  darkLive: "#76ba90",
+  red: "var(--red)",
+  amber: "var(--amber)",
 };
 
 export const F = {
@@ -43,7 +43,6 @@ export const F = {
   mono: '"SF Mono", "JetBrains Mono", ui-monospace, "Cascadia Code", Menlo, Consolas, monospace',
 };
 
-// Concentric 66% squircle style helpers (pair with .apple-* classes where possible)
 export const R = {
   xs: { borderRadius: "calc(var(--radius-xs) * var(--sq-mult))", cornerShape: "var(--sq-shape)" },
   sm: { borderRadius: "calc(var(--radius-sm) * var(--sq-mult))", cornerShape: "var(--sq-shape)" },
@@ -54,27 +53,25 @@ export const R = {
 };
 
 export const SHADOW = {
-  shell: "0 2px 12px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.03)",
-  hover: "0 12px 32px rgba(0, 0, 0, 0.08)",
-  dark: "0 20px 48px rgba(0, 0, 0, 0.22)",
+  shell: "var(--shadow-shell)",
+  hover: "0 18px 42px rgba(0, 0, 0, 0.28)",
+  dark: "0 24px 60px rgba(0, 0, 0, 0.65)",
 };
 
-// Layout rhythm
 export const L = {
-  max: 1180,
-  gutter: "clamp(14px, 3vw, 32px)",
-  section: "clamp(48px, 6.5vw, 88px)",
-  shellPad: "clamp(24px, 4.2vw, 56px)",
-  shellGap: "clamp(16px, 2vw, 24px)",
-  navH: 60,
+  max: 1280,
+  gutter: "clamp(12px, 2.4vw, 24px)",
+  section: "clamp(48px, 6vw, 84px)",
+  shellPad: "36px",
+  shellGap: "20px",
+  navH: 76,
 };
 
-// Typography presets used across Home, Resume, Explorations, and essays
 export const T = {
   h1: {
     fontFamily: F.display,
-    fontWeight: 600,
-    fontSize: "clamp(46px, 6.8vw, 92px)",
+    fontWeight: 700,
+    fontSize: 64,
     lineHeight: 1.02,
     letterSpacing: "-0.04em",
     color: C.ink,
@@ -82,17 +79,17 @@ export const T = {
   },
   h2: {
     fontFamily: F.display,
-    fontWeight: 600,
-    fontSize: "clamp(32px, 4.4vw, 56px)",
-    lineHeight: 1.06,
+    fontWeight: 700,
+    fontSize: 38,
+    lineHeight: 1.08,
     letterSpacing: "-0.032em",
     color: C.ink,
     margin: 0,
   },
   h3: {
     fontFamily: F.display,
-    fontWeight: 600,
-    fontSize: "clamp(20px, 2vw, 24px)",
+    fontWeight: 700,
+    fontSize: 22,
     lineHeight: 1.18,
     letterSpacing: "-0.022em",
     color: C.ink,
@@ -101,15 +98,15 @@ export const T = {
   lede: {
     fontFamily: F.text,
     fontWeight: 400,
-    fontSize: "clamp(18px, 1.8vw, 22px)",
-    lineHeight: 1.48,
-    letterSpacing: "-0.012em",
+    fontSize: 19,
+    lineHeight: 1.56,
+    letterSpacing: "-0.01em",
     color: C.inkSoft,
     margin: 0,
   },
   body: {
     fontFamily: F.text,
-    fontSize: 17,
+    fontSize: 16.5,
     lineHeight: 1.6,
     letterSpacing: "-0.008em",
     color: C.inkSoft,
@@ -124,13 +121,13 @@ export const T = {
     margin: 0,
   },
   eyebrow: {
-    fontFamily: F.text,
+    fontFamily: F.mono,
     fontSize: 12,
     lineHeight: 1.4,
     letterSpacing: "0.06em",
     textTransform: "uppercase",
     color: C.inkMute,
-    fontWeight: 600,
+    fontWeight: 500,
     margin: 0,
   },
   meta: {
@@ -150,11 +147,11 @@ const buttonBase = {
   justifyContent: "center",
   gap: 8,
   minHeight: 48,
-  padding: "0 24px",
+  padding: "0 22px",
   ...R.pill,
   fontFamily: F.text,
   fontSize: 15,
-  fontWeight: 500,
+  fontWeight: 600,
   letterSpacing: "-0.01em",
   cursor: "pointer",
   textDecoration: "none",
@@ -163,15 +160,15 @@ const buttonBase = {
 export const pill = {
   filled: {
     ...buttonBase,
-    background: C.blue,
-    color: "#ffffff",
+    background: "var(--cta-bg)",
+    color: "var(--cta-ink)",
     border: "1px solid transparent",
   },
   ghost: {
     ...buttonBase,
     background: C.tray,
     color: C.ink,
-    border: `1px solid ${C.controlBorder}`,
+    border: `1px solid ${C.ruleStrong}`,
   },
   darkGhost: {
     ...buttonBase,
@@ -181,7 +178,6 @@ export const pill = {
   },
 };
 
-// Apple link-blue inline action link
 export const textLink = {
   display: "inline-flex",
   alignItems: "center",
@@ -191,20 +187,19 @@ export const textLink = {
   border: "none",
   padding: 0,
   fontFamily: F.text,
-  fontSize: 16,
-  fontWeight: 500,
+  fontSize: 15.5,
+  fontWeight: 600,
   letterSpacing: "-0.01em",
   color: C.link,
   cursor: "pointer",
   textDecoration: "none",
 };
 
-// Site wordmark - full name, links home. Colour is overridden on dark chrome.
 export const wordmark = {
   fontFamily: F.display,
-  fontWeight: 600,
+  fontWeight: 700,
   fontSize: 17,
-  letterSpacing: "-0.025em",
+  letterSpacing: "-0.028em",
   color: C.ink,
   textDecoration: "none",
   flexShrink: 0,

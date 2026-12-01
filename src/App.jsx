@@ -2,39 +2,42 @@ import { useState, useEffect, useCallback, lazy, Suspense } from "react";
 import Home from "./components/Home";
 import Explorations from "./components/Explorations";
 import Resume from "./components/Resume";
-import AncientWisdomMap from "./components/AncientWisdomMap";
-import BoltzmannBrain from "./components/BoltzmannBrain";
-import SoftwareTheory from "./components/SoftwareTheory";
-import MultiAgentCiv from "./components/MultiAgentCiv";
-import PathDependency from "./components/PathDependency";
-import TechEntropy from "./components/TechEntropy";
-import JWSTDominoes from "./components/JWSTDominoes";
-import SimulationEvolution from "./components/SimulationEvolution";
-import DerivativeUniverses from "./components/DerivativeUniverses";
-import FinalFiveYears from "./components/FinalFiveYears";
-import CognitiveSymbiosis from "./components/CognitiveSymbiosis";
-import DeclarativeAgents from "./components/DeclarativeAgents";
-import TapestryLattice from "./components/TapestryLattice";
-import IntelligenceAsCurrency from "./components/IntelligenceAsCurrency";
-import EmergentLifeLab from "./components/EmergentLifeLab";
-import EntropyFilter from "./components/EntropyFilter";
-import AlsLimit from "./components/AlsLimit";
-import SoftwareFactoryPlatformer from "./components/SoftwareFactoryPlatformer";
-import GitHubConstellation from "./components/GitHubConstellation";
-import TheTell from "./components/TheTell";
-import Travel from "./pages/travel/Travel";
 import PageFrame from "./components/PageFrame";
+import CommandPalette from "./components/CommandPalette";
 import { ROUTE_META } from "./routeMeta";
+import { HOME_SECTION_HASHES, routeToHref, getDocumentTitle, resolveRouteFromLocation } from "./catalog";
 
 const Operator = lazy(() => import("./components/Operator"));
+const AncientWisdomMap = lazy(() => import("./components/AncientWisdomMap"));
+const BoltzmannBrain = lazy(() => import("./components/BoltzmannBrain"));
+const SoftwareTheory = lazy(() => import("./components/SoftwareTheory"));
+const MultiAgentCiv = lazy(() => import("./components/MultiAgentCiv"));
+const PathDependency = lazy(() => import("./components/PathDependency"));
+const TechEntropy = lazy(() => import("./components/TechEntropy"));
+const JWSTDominoes = lazy(() => import("./components/JWSTDominoes"));
+const SimulationEvolution = lazy(() => import("./components/SimulationEvolution"));
+const DerivativeUniverses = lazy(() => import("./components/DerivativeUniverses"));
+const FinalFiveYears = lazy(() => import("./components/FinalFiveYears"));
+const CognitiveSymbiosis = lazy(() => import("./components/CognitiveSymbiosis"));
+const DeclarativeAgents = lazy(() => import("./components/DeclarativeAgents"));
+const TapestryLattice = lazy(() => import("./components/TapestryLattice"));
+const IntelligenceAsCurrency = lazy(() => import("./components/IntelligenceAsCurrency"));
+const EmergentLifeLab = lazy(() => import("./components/EmergentLifeLab"));
+const EntropyFilter = lazy(() => import("./components/EntropyFilter"));
+const AlsLimit = lazy(() => import("./components/AlsLimit"));
+const SoftwareFactoryPlatformer = lazy(() => import("./components/SoftwareFactoryPlatformer"));
+const GitHubConstellation = lazy(() => import("./components/GitHubConstellation"));
+const TheTell = lazy(() => import("./components/TheTell"));
+const Travel = lazy(() => import("./pages/travel/Travel"));
 
-const HOSTNAME_ROUTES = { travel: "travel" };
+function getRoute() {
+  return resolveRouteFromLocation(window.location);
+}
 
-// Map of route id -> { component, getProps(navHelpers) }
 const ROUTES = {
   "operator":              { C: Operator, props: (h) => ({ onBegin: h.finishIntro }) },
   "explorations":          { C: Explorations, props: (h) => ({ onNavigate: h.navigate, onBack: h.goHome }) },
-  "resume":                { C: Resume, props: (h) => ({ onBack: h.goHome }) },
+  "resume":                { C: Resume, props: (h) => ({ onBack: h.goHome, onNavigate: h.navigate }) },
   "ancient-wisdom":        { C: AncientWisdomMap, props: (h) => ({ onBack: h.goExplorations }) },
   "boltzmann-brain":       { C: BoltzmannBrain, props: (h) => ({ onBack: h.goExplorations }) },
   "software-theory":       { C: SoftwareTheory, props: (h) => ({ onBack: h.goExplorations }) },
@@ -58,36 +61,22 @@ const ROUTES = {
   "travel":                { C: Travel, props: (h) => ({ onBack: h.goHome }) },
 };
 
-const PATH_ROUTES = new Set(Object.keys(ROUTES));
-
-function getRoute() {
-  const hash = window.location.hash.replace("#", "");
-  if (hash) return hash;
-  const path = window.location.pathname.replace(/^\/+|\/+$/g, "");
-  if (PATH_ROUTES.has(path)) return path;
-  const hostPrefix = window.location.hostname.split(".")[0];
-  if (HOSTNAME_ROUTES[hostPrefix]) return HOSTNAME_ROUTES[hostPrefix];
-  return "home";
-}
-
-// Routes that need the PageFrame chrome (not Home or Operator)
 const FRAMED = new Set(Object.keys(ROUTE_META));
 
-function OperatorFallback() {
+function RouteFallback() {
   return (
     <div
       style={{
-        minHeight: "100vh",
-        background: "#000",
-        color: "rgba(245,245,247,0.72)",
+        minHeight: "70vh",
         display: "grid",
         placeItems: "center",
+        color: "var(--muted)",
         fontFamily:
           '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif',
         fontSize: 14,
       }}
     >
-      Loading operator.
+      Loading surface
     </div>
   );
 }
@@ -96,11 +85,13 @@ export default function App() {
   const [route, setRoute] = useState(getRoute);
 
   useEffect(() => {
-    // Back/forward and deep links change the hash or path without going through
-    // navigate(), so reset scroll here or the next page opens mid-scroll.
     const onNavChange = () => {
-      setRoute(getRoute());
-      window.scrollTo(0, 0);
+      const next = getRoute();
+      setRoute(next);
+      const rawHash = window.location.hash.replace("#", "");
+      if (!HOME_SECTION_HASHES.has(rawHash)) {
+        window.scrollTo(0, 0);
+      }
     };
     window.addEventListener("hashchange", onNavChange);
     window.addEventListener("popstate", onNavChange);
@@ -110,72 +101,90 @@ export default function App() {
     };
   }, []);
 
-  const resetPathIfNeeded = useCallback(() => {
-    const hostPrefix = window.location.hostname.split(".")[0];
-    if (window.location.pathname !== "/" && !HOSTNAME_ROUTES[hostPrefix]) {
-      window.history.pushState(null, "", "/");
-    }
-  }, []);
-
-  const goHome = useCallback(() => {
-    resetPathIfNeeded();
-    window.location.hash = "";
-    setRoute("home");
-    window.scrollTo(0, 0);
-  }, [resetPathIfNeeded]);
-
-  const finishIntro = useCallback(() => {
-    resetPathIfNeeded();
-    window.location.hash = "";
-    setRoute("home");
-    window.scrollTo(0, 0);
-  }, [resetPathIfNeeded]);
-
-  const goExplorations = useCallback(() => {
-    resetPathIfNeeded();
-    window.location.hash = "explorations";
-    setRoute("explorations");
-    window.scrollTo(0, 0);
-  }, [resetPathIfNeeded]);
+  useEffect(() => {
+    document.title = getDocumentTitle(route);
+  }, [route]);
 
   const navigate = useCallback((id) => {
-    resetPathIfNeeded();
-    window.location.hash = id;
-    setRoute(id);
+    const normalized = !id || id === "home" ? "home" : id;
+    const targetUrl = routeToHref(normalized);
+
+    const currentUrl = `${window.location.pathname}${window.location.hash}`;
+    if (currentUrl !== targetUrl) {
+      window.history.pushState(null, "", targetUrl);
+    }
+    setRoute(normalized);
     window.scrollTo(0, 0);
-  }, [resetPathIfNeeded]);
+  }, []);
+
+  const goHome = useCallback(() => navigate("home"), [navigate]);
+  const finishIntro = useCallback(() => navigate("home"), [navigate]);
+  const goExplorations = useCallback(() => navigate("explorations"), [navigate]);
 
   const helpers = { goHome, finishIntro, goExplorations, navigate };
 
-  // Home: no chrome wrapper, has its own nav
   if (route === "home" || route === "intro") {
-    return <Home onNavigate={navigate} />;
+    return (
+      <>
+        <Home onNavigate={navigate} />
+        <CommandPalette onNavigate={navigate} />
+      </>
+    );
   }
 
-  // Operator: full-bleed cinematic, no chrome
   if (route === "operator") {
     return (
-      <Suspense fallback={<OperatorFallback />}>
-        <Operator onBegin={finishIntro} />
-      </Suspense>
+      <>
+        <Suspense fallback={<RouteFallback />}>
+          <Operator onBegin={finishIntro} />
+        </Suspense>
+        <CommandPalette onNavigate={navigate} />
+      </>
     );
   }
 
   const entry = ROUTES[route];
-  if (!entry) return <Home onNavigate={navigate} />;
+  if (!entry) {
+    return (
+      <>
+        <Home onNavigate={navigate} />
+        <CommandPalette onNavigate={navigate} />
+      </>
+    );
+  }
 
   const Component = entry.C;
   const componentProps = entry.props(helpers);
-  const meta = ROUTE_META[route] || { surface: "light", backLabel: "Home" };
+  const meta = ROUTE_META[route] || { surface: "adaptive", backLabel: "Home" };
+  const backRoute = meta.backLabel === "Home" ? "home" : "explorations";
   const backFn = meta.backLabel === "Home" ? goHome : goExplorations;
 
   if (!FRAMED.has(route)) {
-    return <Component {...componentProps} />;
+    return (
+      <>
+        <Suspense fallback={<RouteFallback />}>
+          <Component {...componentProps} />
+        </Suspense>
+        <CommandPalette onNavigate={navigate} />
+      </>
+    );
   }
 
   return (
-    <PageFrame surface={meta.surface} onBack={backFn} backLabel={meta.backLabel}>
-      <Component {...componentProps} />
-    </PageFrame>
+    <>
+      <PageFrame
+        surface={meta.surface}
+        onBack={backFn}
+        backRoute={backRoute}
+        onNavigate={navigate}
+        currentRoute={route}
+        backLabel={meta.backLabel}
+      >
+        <Suspense fallback={<RouteFallback />}>
+          <Component {...componentProps} />
+        </Suspense>
+      </PageFrame>
+      <CommandPalette onNavigate={navigate} />
+    </>
   );
 }
