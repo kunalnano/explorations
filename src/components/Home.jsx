@@ -3,6 +3,7 @@ import { useTheme } from "../theme.js";
 import {
   SHIPPED_CATALOG,
   HOME_SECTION_HASHES,
+  isTravelHostname,
   routeToHref,
   handleSpaClick,
   handleSkipLinkClick,
@@ -188,6 +189,10 @@ const STUDIOS_AND_ESSAYS = [
   },
 ];
 
+function sectionHref(id) {
+  return isTravelHostname() ? `/#${id}` : `#${id}`;
+}
+
 function scrollToId(id) {
   const el = document.getElementById(id);
   if (!el) return;
@@ -274,28 +279,28 @@ export default function Home({ onNavigate }) {
 
           <div className="dock-seg pill" role="group" aria-label="Jump to section">
             <a
-              href="#shipped"
+              href={sectionHref("shipped")}
               onClick={(e) => handleSectionClick(e, "shipped")}
               className="dock-nav-btn pill"
             >
               Shipped (10)
             </a>
             <a
-              href="#career"
+              href={sectionHref("career")}
               onClick={(e) => handleSectionClick(e, "career")}
               className="dock-nav-btn pill"
             >
               Post-Sales &amp; CV
             </a>
             <a
-              href="#studios"
+              href={sectionHref("studios")}
               onClick={(e) => handleSectionClick(e, "studios")}
               className="dock-nav-btn pill"
             >
               Cinema &amp; Essays (20)
             </a>
             <a
-              href="#worlds"
+              href={sectionHref("worlds")}
               onClick={(e) => handleSectionClick(e, "worlds")}
               className="dock-nav-btn pill"
             >
@@ -367,7 +372,7 @@ export default function Home({ onNavigate }) {
                   </svg>
                 </button>
                 <a
-                  href="#shipped"
+                  href={sectionHref("shipped")}
                   onClick={(e) => handleSectionClick(e, "shipped")}
                   className="apple-btn-secondary pill"
                 >
@@ -394,7 +399,7 @@ export default function Home({ onNavigate }) {
               </div>
               <div className="stat-cell">
                 <strong>34+</strong>
-                <span>Technical CSMs, engineers &amp; leaders hired and developed</span>
+                <span>Technical CSMs, engineers &amp; team members hired and developed</span>
               </div>
               <div className="stat-cell">
                 <strong>10+ Live</strong>
@@ -674,7 +679,7 @@ export default function Home({ onNavigate }) {
                 Films and twenty interactive essays
               </h2>
               <p className="sec-sub">
-                Original cinema from DVC Studios (12,000+ YouTube subscribers) alongside twenty
+                Original cinema from DVC Studios (13,000+ YouTube subscribers) alongside twenty
                 playable browser essays on cognition, software complexity, and cosmology.
               </p>
             </div>
@@ -747,13 +752,13 @@ export default function Home({ onNavigate }) {
           </div>
         </section>
 
-        {/* OPERATOR 3D GALAXY + ALPINE TRAVEL DISPATCHES */}
+        {/* OPERATOR 3D GALAXY + TRAVEL BUCKET LIST */}
         <section
           id="worlds"
           tabIndex={-1}
           style={{ outline: "none" }}
           className="worlds-row"
-          aria-label="The Operator galaxy and alpine travel dispatches"
+          aria-label="The Operator galaxy and travel bucket list"
         >
           <a
             href={routeToHref("operator")}
@@ -793,10 +798,10 @@ export default function Home({ onNavigate }) {
             />
             <div className="world-scrim" aria-hidden="true" />
             <div className="world-copy">
-              <h3>Field Notes &middot; Dolomites, Alps &amp; Patagonia</h3>
+              <h3>Travel Index &middot; Six Bucket-List Destinations</h3>
               <p>
-                High-altitude routes, exact GPS coordinates, and photography from South Tyrol,
-                Jungfrau, Torres del Paine, and Alta.
+                Six places I want to go next, why, and the smallest plausible plan to get there
+                across South Tyrol, Jungfrau, Torres del Paine, and Alta.
               </p>
             </div>
           </a>

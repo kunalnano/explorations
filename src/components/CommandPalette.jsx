@@ -1,12 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from "react";
-import { ALL_JUMP_ITEMS, routeToHref, handleSpaClick } from "../catalog";
-
-function foldText(str) {
-  return (str || "")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase();
-}
+import { filterJumpItems, routeToHref, handleSpaClick } from "../catalog";
 
 export default function CommandPalette({ onNavigate }) {
   const dialogRef = useRef(null);
@@ -47,18 +40,7 @@ export default function CommandPalette({ onNavigate }) {
     };
   }, []);
 
-  const filtered = useMemo(() => {
-    const q = foldText(query.trim());
-    if (!q) return ALL_JUMP_ITEMS;
-    return ALL_JUMP_ITEMS.filter(
-      (it) =>
-        foldText(it.label).includes(q) ||
-        foldText(it.kind).includes(q) ||
-        foldText(it.group).includes(q) ||
-        foldText(it.route).includes(q) ||
-        foldText(it.searchExtra).includes(q)
-    );
-  }, [query]);
+  const filtered = useMemo(() => filterJumpItems(query), [query]);
 
   const safeActive = filtered.length === 0 ? -1 : Math.min(activeIndex, filtered.length - 1);
 

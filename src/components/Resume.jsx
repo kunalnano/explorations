@@ -13,7 +13,7 @@ const CAPABILITY_PILLARS = [
   {
     title: "Enterprise Delivery & Talent (34+ Hired)",
     items: [
-      "Team building and talent architecture (34+ CSMs, engineers & specialists hired)",
+      "Team building and talent architecture (34+ CSMs, engineers & team members hired)",
       "C-suite and VP stakeholder engagement across Fortune 500 portfolios",
       "Multi-pillar implementation standards and partner delivery governance",
       "Structured escalation leadership and churn-prevention playbooks",
@@ -33,7 +33,7 @@ const CAPABILITY_PILLARS = [
 const SUMMARY_STATS = [
   { n: "$125M+", l: "Cumulative enterprise ARR book" },
   { n: "135%+", l: "Net revenue retention at Snyk" },
-  { n: "34+", l: "CSMs, engineers & leaders hired" },
+  { n: "34+", l: "CSMs, engineers & team members hired" },
   { n: "3 Orgs", l: "Post-sales teams built or rebuilt" },
 ];
 
@@ -98,7 +98,7 @@ const EXPERIENCE_COMPANIES = [
         title: "Manager, Customer Solutions Group",
         period: "Feb 2023 - Sep 2023 (Concurrent scope)",
         bullets: [
-          "Hired and developed Technical CSMs managing a $100M+ ARR enterprise portfolio, contributing to 34+ technical CSMs, engineers, and specialists hired across my career.",
+          "Hired and developed 12+ Technical CSMs managing a $100M+ ARR enterprise portfolio, part of 34+ technical CSMs, engineers, and team members hired and developed across my career.",
           "Repositioned CS as a revenue contributor through cross-functional collaboration. Maintained 135%+ net revenue retention across the enterprise portfolio.",
           "Streamlined onboarding, implementation, and adoption processes to measurably improve time-to-value and long-term retention.",
         ],
@@ -129,7 +129,7 @@ const EXPERIENCE_COMPANIES = [
         title: "Staff Enterprise TAM",
         period: "Apr 2013 - Jan 2021",
         bullets: [
-          "Hired and led cross-functional teams of engineers, researchers, and technicians. Built performance frameworks driving sustained productivity and high talent retention.",
+          "Led cross-functional teams of engineers, researchers, and technicians. Built performance frameworks driving sustained productivity and high talent retention.",
           "Led global quality audits achieving full compliance across departments and geographies.",
         ],
       },
@@ -177,10 +177,17 @@ export default function Resume() {
             <span className="dock-green-pill pill">Curriculum Vit&aelig;</span>
             <span>Post-sales executive for developer platforms &middot; Austin, TX</span>
           </div>
+          <div className="print-only resume-print-contacts">
+            <span>hello@darkvectorcognition.ai</span>
+            <span>&middot;</span>
+            <span>linkedin.com/in/alsharma</span>
+            <span>&middot;</span>
+            <span>alsharma.com</span>
+          </div>
           <p className="hero-lead" style={{ maxWidth: "60ch" }}>
             Fifteen-plus years building post-sales organizations that protect and grow enterprise
             revenue: $125M+ cumulative ARR book, 135%+ net revenue retention, and 34+ technical CSMs,
-            engineers, and specialists hired and developed across developer platforms, AppSec, and
+            engineers, and team members hired and developed across developer platforms, AppSec, and
             cloud infrastructure.
           </p>
 
@@ -234,7 +241,7 @@ export default function Resume() {
             {CAPABILITY_PILLARS.map((pillar) => (
               <article
                 key={pillar.title}
-                className="sq-lg"
+                className="sq-lg pillar-card"
                 style={{
                   background: C.tray,
                   padding: "22px 24px",
@@ -367,7 +374,7 @@ export default function Resume() {
 
                 <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
                   {org.roles.map((role) => (
-                    <div key={role.title}>
+                    <div key={role.title} className="resume-role-block">
                       <div
                         style={{
                           display: "flex",
@@ -456,7 +463,7 @@ export default function Resume() {
             </h2>
             <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
               {EDUCATION.map((edu) => (
-                <div key={edu.degree} className="sq-md" style={{ background: C.tray, padding: "16px 20px" }}>
+                <div key={edu.degree} className="sq-md edu-card" style={{ background: C.tray, padding: "16px 20px" }}>
                   <div style={{ fontFamily: F.display, fontSize: 18, fontWeight: 700, color: C.ink }}>
                     {edu.degree}
                   </div>

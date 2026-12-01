@@ -5,7 +5,7 @@ import Resume from "./components/Resume";
 import PageFrame from "./components/PageFrame";
 import CommandPalette from "./components/CommandPalette";
 import { ROUTE_META } from "./routeMeta";
-import { HOME_SECTION_HASHES, routeToHref, getDocumentTitle } from "./catalog";
+import { HOME_SECTION_HASHES, routeToHref, getDocumentTitle, resolveRouteFromLocation } from "./catalog";
 
 const Operator = lazy(() => import("./components/Operator"));
 const AncientWisdomMap = lazy(() => import("./components/AncientWisdomMap"));
@@ -30,7 +30,9 @@ const GitHubConstellation = lazy(() => import("./components/GitHubConstellation"
 const TheTell = lazy(() => import("./components/TheTell"));
 const Travel = lazy(() => import("./pages/travel/Travel"));
 
-const HOSTNAME_ROUTES = { travel: "travel" };
+function getRoute() {
+  return resolveRouteFromLocation(window.location);
+}
 
 const ROUTES = {
   "operator":              { C: Operator, props: (h) => ({ onBegin: h.finishIntro }) },
@@ -58,19 +60,6 @@ const ROUTES = {
   "the-tell":              { C: TheTell, props: (h) => ({ onBack: h.goExplorations }) },
   "travel":                { C: Travel, props: (h) => ({ onBack: h.goHome }) },
 };
-
-const PATH_ROUTES = new Set(Object.keys(ROUTES));
-
-function getRoute() {
-  const hash = window.location.hash.replace("#", "");
-  if (hash && PATH_ROUTES.has(hash)) return hash;
-  if (hash === "home") return "home";
-  const path = window.location.pathname.replace(/^\/+|\/+$/g, "");
-  if (PATH_ROUTES.has(path)) return path;
-  const hostPrefix = window.location.hostname.split(".")[0];
-  if (HOSTNAME_ROUTES[hostPrefix]) return HOSTNAME_ROUTES[hostPrefix];
-  return "home";
-}
 
 const FRAMED = new Set(Object.keys(ROUTE_META));
 

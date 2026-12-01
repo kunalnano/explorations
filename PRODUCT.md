@@ -10,7 +10,7 @@ Enterprise founders, CEOs, VPs of Customer Success and Engineering, recruiters, 
 
 ## Product Purpose
 
-`alsharma.com` is Al Sharma's personal showcase and interactive anthology. It presents his 15+ year executive post-sales track record ($125M+ cumulative ARR book, 135%+ net revenue retention, 34+ technical CSMs, engineers, and leaders hired and developed across Port.io, Harness, Snyk, HashiCorp, and Western Digital) directly alongside his live shipped software products, metered APIs, open-source repositories, DVC Studios films, 20 interactive visual essays, full-screen WebGL galaxy (`The Operator`), and high-altitude travel dispatches.
+`alsharma.com` is Al Sharma's personal showcase and interactive anthology. It presents his 15+ year executive post-sales track record ($125M+ cumulative ARR book, 135%+ net revenue retention, 34+ technical CSMs, engineers, and team members hired and developed across Port.io, Harness, Snyk, HashiCorp, and Western Digital) directly alongside his live shipped software products, metered APIs, open-source repositories, DVC Studios films, 20 interactive visual essays, full-screen WebGL galaxy (`The Operator`), and six-destination travel bucket list.
 
 ## Positioning
 
@@ -33,5 +33,5 @@ Deployed as static assets on Cloudflare Pages (`alsharma-com`, `not_found_handli
 
 ## Evidence on Hand
 
-- Career metrics: `$125M+` cumulative enterprise ARR book, `135%+` NRR on Snyk enterprise book, `34+` technical CSMs, engineers, and specialists hired and developed across organizations, `3` post-sales orgs built or rebuilt (`Snyk`, `Harness`, `Port.io`).
-- Live shipped systems: `MergeLock`, `filings.tools`, `pdfmd.dev`, `MapLedger`, `Moment`, `QuarterMaster`, `File Room`, `Grand Mornings`, `Witness`, `HELM` & `Instrument UI`, plus DVC Studios (`12,000+` YouTube subscribers) and 20 interactive visual essays.
+- Career metrics: `$125M+` cumulative enterprise ARR book, `135%+` NRR on Snyk enterprise book, `34+` technical CSMs, engineers, and team members hired and developed across organizations, `3` post-sales orgs built or rebuilt (`Snyk`, `Harness`, `Port.io`).
+- Live shipped systems: `MergeLock`, `filings.tools`, `pdfmd.dev`, `MapLedger`, `Moment`, `QuarterMaster`, `File Room`, `Grand Mornings`, `Witness`, `HELM` & `Instrument UI`, plus DVC Studios (`13,000+` YouTube subscribers) and 20 interactive visual essays.

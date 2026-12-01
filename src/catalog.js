@@ -1,12 +1,25 @@
 export const STATIC_PATH_ROUTES = new Set(["resume", "explorations", "travel", "operator"]);
 export const HOME_SECTION_HASHES = new Set(["shipped", "career", "studios", "worlds"]);
 
-export function isTravelHostname() {
-  return typeof window !== "undefined" && window.location.hostname.split(".")[0] === "travel";
+export function foldSearchText(str) {
+  return String(str || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
 }
 
-export function routeToHref(route) {
-  const onTravelHost = isTravelHostname();
+export function isTravelHostname(hostname) {
+  const host =
+    typeof hostname === "string"
+      ? hostname
+      : typeof window !== "undefined"
+        ? window.location.hostname
+        : "";
+  return host.split(".")[0] === "travel";
+}
+
+export function routeToHref(route, hostname) {
+  const onTravelHost = isTravelHostname(hostname);
   if (!route || route === "home") return onTravelHost ? "/#home" : "/";
   if (STATIC_PATH_ROUTES.has(route) && !onTravelHost) return `/${route}`;
   return `/#${route}`;
@@ -84,8 +97,9 @@ export const CORE_PAGES = [
   },
   {
     id: "travel",
-    label: "Field Notes · Dolomites, Swiss Alps & Patagonia",
-    shortTitle: "Field Notes & Travel | Al Sharma",
+    label: "Travel Index · Six Bucket-List Destinations & Plans",
+    searchExtra: "bucket list dolomites alps patagonia alta",
+    shortTitle: "Travel Bucket List | Al Sharma",
     kind: "Travel",
     group: "Pages",
     route: "travel",
@@ -222,7 +236,7 @@ export const SHIPPED_CATALOG = [
 export const STUDIOS_CATALOG = [
   {
     id: "dvc-youtube",
-    label: "DVC Studios · YouTube Channel (12,000+ Subscribers)",
+    label: "DVC Studios · YouTube Channel (13,000+ Subscribers)",
     kind: "YouTube",
     group: "DVC Studios Cinema",
     href: "https://www.youtube.com/@darkvectorcognition",
@@ -460,4 +474,32 @@ const TITLE_MAP = new Map([
 
 export function getDocumentTitle(route) {
   return TITLE_MAP.get(route || "home") || "Al Sharma | Post-Sales Executive & Software Builder";
+}
+
+export const VALID_APP_ROUTES = new Set([
+  ...STATIC_PATH_ROUTES,
+  ...EXPLORATIONS_CATALOG.map((e) => e.id),
+]);
+
+export function resolveRouteFromLocation({ pathname = "/", hash = "", hostname = "" } = {}) {
+  const cleanHash = String(hash || "").replace(/^#/, "");
+  if (cleanHash === "home" || HOME_SECTION_HASHES.has(cleanHash)) return "home";
+  if (cleanHash && VALID_APP_ROUTES.has(cleanHash)) return cleanHash;
+  const cleanPath = String(pathname || "").replace(/^\/+|\/+$/g, "");
+  if (VALID_APP_ROUTES.has(cleanPath)) return cleanPath;
+  if (isTravelHostname(hostname)) return "travel";
+  return "home";
+}
+
+export function filterJumpItems(query) {
+  const q = foldSearchText(query).trim();
+  if (!q) return ALL_JUMP_ITEMS;
+  return ALL_JUMP_ITEMS.filter(
+    (it) =>
+      foldSearchText(it.label).includes(q) ||
+      foldSearchText(it.kind).includes(q) ||
+      foldSearchText(it.group).includes(q) ||
+      foldSearchText(it.route).includes(q) ||
+      foldSearchText(it.searchExtra).includes(q)
+  );
 }
