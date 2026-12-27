@@ -103,6 +103,9 @@ export default function App() {
 
   useEffect(() => {
     document.title = getDocumentTitle(route);
+    // The route resolver accepts only catalogue IDs. Never pass a raw hash or form data.
+    const page = routeToHref(route).replace("/#", "/explorations/");
+    window.__ga4PageView?.(page, document.title);
   }, [route]);
 
   const navigate = useCallback((id) => {
