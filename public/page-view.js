@@ -2,6 +2,7 @@
 // The random identifier lasts for this document only, with no cookie or persistent storage.
 (() => {
   if (!['https://alsharma.com', 'https://www.alsharma.com'].includes(location.origin) || window.__ga4PageView) return;
+  if (window !== window.top || new URLSearchParams(location.search).getAll('dvc_internal').includes('1')) return;
   let lastPath;
   const started = Math.floor(Date.now() / 1000);
   const random = () => Math.floor(Math.random() * 2147483647);
